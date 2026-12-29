@@ -143,15 +143,24 @@ function assertIncludes(payload, installed) {
 }
 
 function shortcut(link) {
-  const result = powershell([
-    '$ErrorActionPreference = "Stop"',
-    '[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)',
-    '$s = New-Object -ComObject WScript.Shell',
-    '$shortcut = $s.CreateShortcut($env:SvficTestShortcut)',
-    '[pscustomobject]@{ TargetPath=$shortcut.TargetPath; IconLocation=$shortcut.IconLocation; WorkingDirectory=$shortcut.WorkingDirectory } | ConvertTo-Json -Compress',
-  ].join('\n'), { SvficTestShortcut: link });
-  assert.equal(result.status, 0, `读取快捷方式失败：${(result.stderr || result.stdout || '').trim()}`);
-  return JSON.parse(result.stdout.replace(/^\uFEFF/, '').trim());
+  // WScript.Shell's shortcut reader fails to load non-ASCII filenames in some
+  // locales (for example "卸载 svfic.lnk" on an en-US runner). Read an ASCII
+  // temporary copy of the existing LNK, preserving its target and metadata.
+  const staging = path.join(path.dirname(link), `svfic-shortcut-check-${process.pid}.lnk`);
+  fs.copyFileSync(link, staging, fs.constants.COPYFILE_EXCL);
+  try {
+    const result = powershell([
+      '$ErrorActionPreference = "Stop"',
+      '[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)',
+      '$s = New-Object -ComObject WScript.Shell',
+      '$shortcut = $s.CreateShortcut($env:SvficTestShortcut)',
+      '[pscustomobject]@{ TargetPath=$shortcut.TargetPath; IconLocation=$shortcut.IconLocation; WorkingDirectory=$shortcut.WorkingDirectory } | ConvertTo-Json -Compress',
+    ].join('\n'), { SvficTestShortcut: staging });
+    assert.equal(result.status, 0, `读取快捷方式失败：${(result.stderr || result.stdout || '').trim()}`);
+    return JSON.parse(result.stdout.replace(/^\uFEFF/, '').trim());
+  } finally {
+    fs.rmSync(staging, { force: true });
+  }
 }
 
 function assertShortcut(link, exe, installDir, label) {
