@@ -157,8 +157,11 @@ function shortcut(link) {
 function assertShortcut(link, exe, installDir, label) {
   assert.equal(fs.existsSync(link), true, `${label}快捷方式缺失`);
   const entry = shortcut(link);
-  assert.equal(samePath(entry.TargetPath, exe), true, `${label}快捷方式目标不一致`);
-  if (entry.WorkingDirectory) assert.equal(samePath(entry.WorkingDirectory, installDir), true, `${label}快捷方式起始位置不一致`);
+  const resolved = file => {
+    try { return canonicalPath(file); } catch (error) { return `<${error.code || error.message}> ${file}`; }
+  };
+  assert.equal(samePath(entry.TargetPath, exe), true, `${label}快捷方式目标不一致：target=${JSON.stringify(entry.TargetPath)} canonical=${JSON.stringify(resolved(entry.TargetPath))} expected=${JSON.stringify(resolved(exe))}`);
+  if (entry.WorkingDirectory) assert.equal(samePath(entry.WorkingDirectory, installDir), true, `${label}快捷方式起始位置不一致：${JSON.stringify(entry.WorkingDirectory)} vs ${JSON.stringify(resolved(installDir))}`);
 }
 
 async function main() {
