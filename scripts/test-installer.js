@@ -47,16 +47,27 @@ function queryRegistry() {
   return out === 'absent' ? null : JSON.parse(out);
 }
 
+function canonicalPath(file) {
+  return fs.realpathSync.native(path.resolve(file));
+}
+
+function samePath(left, right) {
+  return canonicalPath(left).toLowerCase() === canonicalPath(right).toLowerCase();
+}
+
 function registeredProcess(installDir) {
   const result = powershell([
     '[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)',
     '$ErrorActionPreference = "Stop"',
-    '$expected = [System.IO.Path]::GetFullPath($env:SvficTestInstall)',
-    '$rows = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and [string]::Equals([System.IO.Path]::GetDirectoryName($_.ExecutablePath), $expected, [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1)',
-    'if ($rows.Count -gt 0) { $rows[0].ProcessId.ToString() }',
-  ].join('\n'), { SvficTestInstall: installDir });
+    '$rows = @(Get-CimInstance Win32_Process -Filter "Name = \'svfic.exe\'" | Where-Object ExecutablePath | Select-Object ProcessId,ExecutablePath | ConvertTo-Json -Compress)',
+    'if ($rows.Count -gt 0) { $rows[0] }',
+  ].join('\n'));
   assert.equal(result.status, 0, `读取测试进程失败：${(result.stderr || result.stdout || '').trim()}`);
-  return result.stdout.trim();
+  const text = result.stdout.replace(/^\uFEFF/, '').trim();
+  if (!text) return '';
+  const rows = JSON.parse(text.startsWith('[') ? text : `[${text}]`);
+  const owned = rows.find(row => samePath(path.dirname(row.ExecutablePath), installDir));
+  return owned ? String(owned.ProcessId) : '';
 }
 
 function processAlive(pid) {
@@ -102,8 +113,8 @@ async function verifyRunningApp(exe, isolatedProfile, installDir) {
     assert.equal(info.version, pkg.version);
     assert.equal(info.packaged, true);
     assert.equal(path.basename(info.appPath).toLowerCase(), 'app.asar');
-    assert.equal(path.resolve(info.exe).toLowerCase(), path.resolve(exe).toLowerCase());
-    assert.equal(path.resolve(info.userData).toLowerCase(), path.resolve(isolatedProfile).toLowerCase());
+    assert.equal(samePath(info.exe, exe), true, '运行中的 EXE 与已安装路径不一致');
+    assert.equal(samePath(info.userData, isolatedProfile), true, '运行中的用户配置目录与隔离目录不一致');
     assert.equal(await page.title(), 'svfic · 授权工作台');
     assert.equal((await page.locator('#versionText').innerText()).trim(), `v${pkg.version}`);
     assert.equal(fs.existsSync(path.join(isolatedProfile, 'data', 'keyring.json')), true, '隔离配置未创建开发密钥');
@@ -146,8 +157,8 @@ function shortcut(link) {
 function assertShortcut(link, exe, installDir, label) {
   assert.equal(fs.existsSync(link), true, `${label}快捷方式缺失`);
   const entry = shortcut(link);
-  assert.equal(path.resolve(entry.TargetPath).toLowerCase(), path.resolve(exe).toLowerCase());
-  if (entry.WorkingDirectory) assert.equal(path.resolve(entry.WorkingDirectory).toLowerCase(), path.resolve(installDir).toLowerCase());
+  assert.equal(samePath(entry.TargetPath, exe), true, `${label}快捷方式目标不一致`);
+  if (entry.WorkingDirectory) assert.equal(samePath(entry.WorkingDirectory, installDir), true, `${label}快捷方式起始位置不一致`);
 }
 
 async function main() {
@@ -210,8 +221,8 @@ async function main() {
     const reg = queryRegistry();
     assert.equal(reg.DisplayName, `svfic ${pkg.version}`);
     assert.equal(reg.DisplayVersion, pkg.version);
-    assert.equal(path.resolve(reg.InstallLocation).toLowerCase(), path.resolve(installDir).toLowerCase());
-    assert.equal(path.resolve(reg.DisplayIcon).toLowerCase(), path.resolve(path.join(installDir, 'svfic.exe')).toLowerCase());
+    assert.equal(samePath(reg.InstallLocation, installDir), true);
+    assert.equal(samePath(reg.DisplayIcon, path.join(installDir, 'svfic.exe')), true);
     assert.equal(reg.UninstallString.trim(), `"${path.join(installDir, 'uninst.exe')}"`);
     assert.equal(reg.QuietUninstallString.trim(), `"${path.join(installDir, 'uninst.exe')}" /S`);
     assert.equal(reg.NoModify, 1);
@@ -230,7 +241,7 @@ async function main() {
     const ownedPid = registeredProcess(installDir);
     assert.ok(ownedPid, '已安装程序进程未由测试安装目录启动');
     assert.equal(processAlive(startedPid), true);
-    assert.equal(path.resolve(installedInfo.exe).toLowerCase(), path.resolve(path.join(installDir, 'svfic.exe')).toLowerCase());
+    assert.equal(samePath(installedInfo.exe, path.join(installDir, 'svfic.exe')), true);
     assert.equal(processAlive(startedPid), true);
     check('已安装 EXE 真实启动、页面就绪，并在隔离目录创建签发密钥', `PID ${ownedPid}`);
 
