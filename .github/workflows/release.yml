@@ -50,6 +50,10 @@ jobs:
         shell: pwsh
         run: ./scripts/prepare-runtime.ps1
 
+      - name: Prepare official NSIS compiler
+        shell: pwsh
+        run: ./scripts/prepare-nsis.ps1
+
       - name: Install dependencies
         shell: pwsh
         run: npm ci --include=dev --no-audit --no-fund
@@ -66,12 +70,17 @@ jobs:
         shell: pwsh
         run: npm run verify
 
+      - name: Verify actual installer install, launch and uninstall
+        shell: pwsh
+        run: npm run verify:installer
+
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v7
         with:
           name: svfic-${{ steps.meta.outputs.version }}-win-x64
           path: |
             dist/svfic-Portable-*.zip
+            dist/svfic-Setup-*.exe
             dist/release.json
             dist/SHA256SUMS.txt
           if-no-files-found: error
@@ -86,6 +95,7 @@ jobs:
           name: svfic ${{ steps.meta.outputs.tag }}
           files: |
             dist/svfic-Portable-*.zip
+            dist/svfic-Setup-*.exe
             dist/release.json
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: true

@@ -8,21 +8,24 @@
 
 ## 快速开始
 
-1. 解压完整的 [svfic 1.0.0 便携包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Portable-1.0.0-x64.zip)，运行其中的 `svfic/svfic.exe`；在本地构建目录中也可直接运行 `dist/win-unpacked/svfic.exe`。也可以自行构建，见[构建与验收](#构建与验收)。这是免安装目录版，通常不需要管理员权限。
+1. 下载 [svfic 1.0.0 Windows x64 安装包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Setup-1.0.0-x64.exe) 并运行；也可使用下面的[便携版](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Portable-1.0.0-x64.zip)或自行构建，见[构建与验收](#构建与验收)。安装包按当前用户安装到 `%LOCALAPPDATA%\Programs\svfic`，创建桌面和开始菜单快捷方式，并在 Windows 的「已安装的应用」中注册卸载入口；通常不需要管理员权限。卸载工作台会移除其程序与快捷方式，不会删除用户密钥或历史。两种版本首次启动时都会进入下面的工作台初始化。
 2. 在「密钥管理」保留一把自己的签发密钥，在「签发许可」填写许可证。首次配置只生成一把 RSA-2048 的本机开发签发密钥并设为当前密钥；它属于当前本地信任域，**不是**厂商私钥。需要自己的独立密钥时生成或导入新密钥。
 3. 到「验证许可」用对应公钥核对；需要留档时在「许可证库」查找、导出。要把授权接入程序，进入「原目录部署」，确认原件、授权和写入内容后执行部署。
-4. 部署成功后的日常启动就是打开原目录的 `Svfic.exe`。只复制这个 EXE 不会带走部署；若移动或清理该目录，须保留其中的 `version.dll` 与 `.certa`。详细过程见[使用指南](#使用指南)。
+4. 部署成功后的日常启动就是打开原目录的 `Svfic.exe`。安装包包含授权工作台，不包含这份原程序。只复制这个 EXE 不会带走部署；若移动或清理该目录，须保留其中的 `version.dll` 与 `.certa`。详细过程见[使用指南](#使用指南)。
 
 | 用途 | 默认位置 | 说明 |
 | --- | --- | --- |
+| 安装包安装的授权工作台 | `%LOCALAPPDATA%\Programs\svfic\svfic.exe` | 由安装器创建桌面、开始菜单快捷方式和可卸载的按用户安装；程序与用户数据分开。 |
 | 工作台密钥、历史与回执 | `%APPDATA%\Certa\data` | 与目标程序日常使用的 `%APPDATA%\svfic` 分开；可用 `CERTA_USER_DATA` 指向隔离目录。 |
 | 独立导出的授权 | 由保存对话框决定，默认文件名 `license.json` | 可放到任意选择的位置。只有另行确认「放入」才复制到原版日常授权位置。 |
 | 原目录部署 | `<Svfic 目录>\version.dll`、`<Svfic 目录>\.certa` | 仅作用于该目录的 Svfic，不依赖 `%APPDATA%\Certa` 中的签发私钥来启动。 |
 | 独立运行时试运行 | 工作台的隔离会话目录 | 一次性配置，不改写原目录部署；见[两种启动方式](#两种启动方式不要混淆)。 |
 
-发布摘要以 [release.json](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/release.json) 与 [SHA256SUMS.txt](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/SHA256SUMS.txt) 为准。构建未附 Authenticode 签名，Windows 可能提示未知发布者；下载或复制便携包后应先核对摘要：
+发布摘要以 [release.json](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/release.json) 与 [SHA256SUMS.txt](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/SHA256SUMS.txt) 为准。构建未附 Authenticode 签名，Windows 可能提示未知发布者；下载或复制安装包、便携包后应先核对摘要：
 
 ```powershell
+(Get-FileHash -Algorithm SHA256 .\svfic-Setup-1.0.0-x64.exe).Hash.ToLowerInvariant()
+((Invoke-RestMethod 'https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/release.json').installer.sha256).ToLowerInvariant()
 (Get-FileHash -Algorithm SHA256 .\svfic-Portable-1.0.0-x64.zip).Hash.ToLowerInvariant()
 ((Invoke-RestMethod 'https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/release.json').portable.sha256).ToLowerInvariant()
 ```
@@ -159,21 +162,23 @@ RSA-3072/4096 可用于普通签发和验签，但**原目录部署与运行时�
 
 ## 构建与验收
 
-仓库包含源码、原生适配器、构建脚本与测试；[便携包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Portable-1.0.0-x64.zip)、目录版和发布清单是构建输出。制作与验收环境为 Windows x64、Node.js 24.22.3、Python 3；`playwright-core@1.65.0` 仅用于开发验收。运行时准备脚本会把 Electron 35.7.5 放入本地 `runtime/`，该目录不纳入版本控制。
+仓库包含源码、原生适配器、构建脚本与测试；[安装包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Setup-1.0.0-x64.exe)、[便携包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Portable-1.0.0-x64.zip)、目录版和发布清单是构建输出。制作与验收环境为 Windows x64、Node.js 24.22.3、Python 3；`playwright-core@1.65.0` 仅用于开发验收。运行时准备脚本会把 Electron 35.7.5 放入本地 `runtime/`，该目录不纳入版本控制。安装器使用 NSIS 3.13（[官方发布页](https://nsis.sourceforge.io/Download)），准备脚本固定归档 SHA-256 并校验编译器版本。
 
 ```powershell
 npm start                 # 用随附 Electron 从源码启动，需要 Node 与已准备的 runtime/
 npm test                  # 核心算法、适配器资产/回滚、进程集成测试
 npm run test:e2e:source   # 源码界面到真实 IPC 与进程的隔离验收
-npm run pack              # 重建 dist/win-unpacked、便携 ZIP、release.json、SHA256SUMS
-npm run verify            # 校验工件摘要/ASAR，并对打包产物做冒烟启动
+npm run prepare:nsis      # 下载并校验官方 NSIS 3.13，缓存到临时目录
+npm run pack              # 重建目录版、便携 ZIP、NSIS 安装包、release.json、SHA256SUMS
+npm run verify            # 校验工件摘要/ASAR/安装器资源，并对打包产物做冒烟启动
+npm run verify:installer  # 真实静默安装、校验并启动已安装 EXE、覆盖升级、静默卸载
 npm run test:e2e -- --executable dist/win-unpacked/svfic.exe
 node scripts/capture-docs.js   # 重新生成上文的脱敏操作截图
 ```
 
-`npm test` 的一部分原生进程测试需要未修改的相邻样例目录 `../svficV1.52`；缺少该夹具时，对应真实进程用例会跳过而不是伪造成功。测试使用一次性目录、隔离配置和仅属于夹具的 `CertaResident` 键；不要为保证测试通过而替换生产原件。截图脚本同样需要本地 Electron、相邻原始样例及尚未存在的 `C:\Users\Public\Svfic-README-1.0.0-demo`，完成后清理夹具和配置。它不会启动演示目标，只验证界面、实际 IPC 和临时目录的部署回执。
+`npm test` 的一部分原生进程测试需要未修改的相邻样例目录 `../svficV1.52`；缺少该夹具时，对应真实进程用例会跳过而不是伪造成功。测试使用一次性目录、隔离配置和仅属于夹具的 `CertaResident` 键；不要为保证测试通过而替换生产原件。安装器验收会在当前用户范围创建并清除测试安装；如已有正常的 svfic 安装、卸载注册表项或快捷方式，验收会跳过以保护日常环境，CI 的全新 runner 不跳过。它不读取生产密钥库。截图脚本同样需要本地 Electron、相邻原始样例及尚未存在的 `C:\Users\Public\Svfic-README-1.0.0-demo`，完成后清理夹具和配置。它不会启动演示目标，只验证界面、实际 IPC 和临时目录的部署回执。
 
-[`.github/workflows/release.yml`](.github/workflows/release.yml) 提供 `windows-latest` x64 打包发布流程：匹配 `package.json` 版本且以 `v` 开头的标签，或手动 `workflow_dispatch`，可触发校验、打包、工件上传及 Release 发布。工作流用 [prepare-runtime.ps1](scripts/prepare-runtime.ps1) 准备并校验官方运行时，`npm ci` 安装锁定的开发依赖，然后依次执行测试、打包和工件校验；手动执行可控制是否发布。实际发布号和摘要以对应运行与重新生成的发布清单为准，不用旧日志代替当前工件摘要。
+[`.github/workflows/release.yml`](.github/workflows/release.yml) 提供 `windows-latest` x64 打包发布流程：匹配 `package.json` 版本且以 `v` 开头的标签，或手动 `workflow_dispatch`，可触发校验、打包、工件上传及 Release 发布。工作流用 [prepare-runtime.ps1](scripts/prepare-runtime.ps1) 与 [prepare-nsis.ps1](scripts/prepare-nsis.ps1) 准备并校验官方运行时、编译工具，`npm ci` 安装锁定的开发依赖，然后依次执行测试、打包、静态与启动冒烟、安装器真实安装/卸载测试，再上传或发布安装包、便携包和清单。手动执行可控制是否发布；安装器验收失败时不会发布。实际发布号和摘要以对应运行与重新生成的发布清单为准，不用旧日志代替当前工件摘要。
 
 工程结构：
 
@@ -188,6 +193,7 @@ src/main.js / preload.js         主进程、窗口、OS 封装、白名单桥
 src/renderer/                    离线界面；无 Node 集成的沙箱渲染页
 native/                          原生适配器及辅助源码
 assets/native/                   发布用的受校验原生二进制
+installer/                       NSIS 安装/卸载脚本与安装期进程检查
 scripts/                         构建、冒烟、E2E、文档图片生成
 test/                            单元、回滚和真实进程测试
 docs/diagrams/                   可编辑架构图与渲染图

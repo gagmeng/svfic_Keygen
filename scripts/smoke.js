@@ -11,6 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { hashBuffer, hashFile, resolveAsar, readArchiveIndex, readPackedFile } = require('./build.js');
+const { SETUP_NAME, verifyInstallerRelease } = require('./installer.js');
 
 const ROOT = path.join(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -110,6 +111,19 @@ function verifyStatic() {
     assert.equal(hashFile(path.join(DIST, ...file.split('/'))), digest, `校验和文件不符：${file}`);
   }
   pass('便携 ZIP、release.json 与 SHA256SUMS 一致', `${(fs.statSync(zip).size / 1048576).toFixed(1)} MiB`);
+  const setup = verifyInstallerRelease(release);
+  assert.ok(sums.includes(`${release.installer.sha256}  ${SETUP_NAME}`), 'SHA256SUMS 缺少安装器');
+  const setupBytes = fs.readFileSync(setup);
+  assert.equal(setupBytes.subarray(0, 2).toString('ascii'), 'MZ');
+  const setupPe = setupBytes.readUInt32LE(0x3c);
+  assert.equal(setupBytes.subarray(setupPe, setupPe + 4).toString('ascii'), 'PE\0\0');
+  assert.equal(setupBytes.readUInt16LE(setupPe + 4), 0x14c, 'NSIS 安装器应为编译后的 PE32 引导程序');
+  const setupInfo = metadata(setup);
+  assert.equal(setupInfo.productName, 'svfic');
+  assert.equal(setupInfo.fileDescription, `svfic ${pkg.version} installer`);
+  assert.equal(numeric(setupInfo.fileVersion), numeric(pkg.version));
+  assert.ok(setupInfo.iconWidth >= 16 && setupInfo.iconHeight >= 16);
+  pass('安装器 PE 资源、图标、大小与 release.json / SHA256SUMS 一致', `${(fs.statSync(setup).size / 1048576).toFixed(1)} MiB`);
   return release;
 }
 

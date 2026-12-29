@@ -12,8 +12,10 @@
     "test": "node --test test/core.test.js test/resident.test.js test/deploy-live.test.js test/runtime.test.js",
     "test:e2e": "node scripts/e2e.js",
     "test:e2e:source": "node scripts/e2e.js --executable runtime/electron/electron.exe",
-    "pack": "node scripts/build.js",
-    "verify": "node scripts/smoke.js"
+    "prepare:nsis": "powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/prepare-nsis.ps1",
+    "pack": "node scripts/build.js && node scripts/installer.js",
+    "verify": "node scripts/smoke.js",
+    "verify:installer": "node scripts/test-installer.js"
   },
   "devDependencies": {
     "asar": "3.2.0",
