@@ -1,0 +1,20 @@
+LIBRARY version
+EXPORTS
+    GetFileVersionInfoA = Certa_fwd_GetFileVersionInfoA
+    GetFileVersionInfoByHandle = Certa_fwd_GetFileVersionInfoByHandle
+    GetFileVersionInfoExA = Certa_fwd_GetFileVersionInfoExA
+    GetFileVersionInfoExW = Certa_fwd_GetFileVersionInfoExW
+    GetFileVersionInfoSizeA = Certa_fwd_GetFileVersionInfoSizeA
+    GetFileVersionInfoSizeExA = Certa_fwd_GetFileVersionInfoSizeExA
+    GetFileVersionInfoSizeExW = Certa_fwd_GetFileVersionInfoSizeExW
+    GetFileVersionInfoSizeW = Certa_fwd_GetFileVersionInfoSizeW
+    GetFileVersionInfoW = Certa_fwd_GetFileVersionInfoW
+    VerFindFileA = Certa_fwd_VerFindFileA
+    VerFindFileW = Certa_fwd_VerFindFileW
+    VerInstallFileA = Certa_fwd_VerInstallFileA
+    VerInstallFileW = Certa_fwd_VerInstallFileW
+    VerLanguageNameA = Certa_fwd_VerLanguageNameA
+    VerLanguageNameW = Certa_fwd_VerLanguageNameW
+    VerQueryValueA = Certa_fwd_VerQueryValueA
+    VerQueryValueW = Certa_fwd_VerQueryValueW
+    CertaSvficAdapterApi = CertaSvficAdapterApi

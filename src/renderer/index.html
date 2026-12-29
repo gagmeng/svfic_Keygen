@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>svfic · 授权工作台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-sign" viewBox="0 0 24 24"><path d="M4.2 20.1h15.6M6.1 15.7l1.3-4.5L15 3.7a1.9 1.9 0 0 1 2.7 0l2.2 2.2a1.9 1.9 0 0 1 0 2.7l-7.5 7.4-4.6 1.3-1.7-1.6Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="m13.9 4.9 5.1 5.1M7.4 11.2l5.1 5.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.1c2.2 1.7 4.9 2.7 7.4 2.9v5.4c0 4.4-2.7 8.1-7.4 9.8-4.7-1.7-7.4-5.4-7.4-9.8V6c2.5-.2 5.2-1.2 7.4-2.9Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="m8.5 11.9 2.4 2.4 4.7-4.8" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="4.25" width="16" height="4.2" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M5.6 8.45v9.1A2.2 2.2 0 0 0 7.8 19.75h8.4a2.2 2.2 0 0 0 2.2-2.2v-9.1M9.1 12.4h5.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.15" cy="15.85" r="3.9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m11 13 8.1-8.1M15.8 8.2l2.55 2.55M18 6l2 2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.25" y="10.35" width="13.5" height="10.15" rx="3" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8.4 10.2V7.9a3.6 3.6 0 0 1 7.2 0v2.3M12 14.6v2.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.1 8.6V4.25m0 0H14.8m4.3 0-3 3a7.7 7.7 0 1 0 1.6 7.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.4" width="16" height="15" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M4.2 10h15.6M8.1 3.5v3.7M15.9 3.5v3.7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M8.3 13.9h.02m3.67 0h.02m3.68 0h.02m-7.4 2.8h.02m3.68 0h.02" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5.25" y="4.7" width="13.5" height="10.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M3.3 19.1c.8-.85 2.05-1.25 4.1-1.25h9.2c2.05 0 3.3.4 4.1 1.25M9.8 17.85h4.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+      <symbol id="i-devices" viewBox="0 0 24 24"><rect x="3.5" y="5.3" width="12.3" height="9.1" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M7.3 18.2h5.6m-2.8-3.8v3.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><rect x="14.75" y="8.4" width="5.8" height="11.1" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M17.3 17.25h.7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.25" y="8.25" width="11.5" height="11.5" rx="2.7" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M15.75 8.2V6.9a2.65 2.65 0 0 0-2.65-2.65H6.9A2.65 2.65 0 0 0 4.25 6.9v6.2a2.65 2.65 0 0 0 2.65 2.65h1.3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+      <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3.5v11.25m0 0 4.15-4.15M12 14.75l-4.15-4.15M4.5 16.5v1.35a2.65 2.65 0 0 0 2.65 2.65h9.7a2.65 2.65 0 0 0 2.65-2.65V16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3.9m0 0L7.85 8.05M12 3.9l4.15 4.15M4.5 15.2v2.65a2.65 2.65 0 0 0 2.65 2.65h9.7a2.65 2.65 0 0 0 2.65-2.65V15.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.3 12.4 4.45 4.45L18.85 7.4" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.6 6.6 10.8 10.8M17.4 6.6 6.6 17.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.25 4.55a2 2 0 0 1 3.5 0l7.05 12.4a2 2 0 0 1-1.75 2.95H4.95a2 2 0 0 1-1.75-2.95l7.05-12.4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 9v4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.55" r="1.05" fill="currentColor"/></symbol>
+      <symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m8.9 8.9 6.2 6.2m0-6.2-6.2 6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-checkcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m8.1 12.2 2.7 2.7 5.1-5.4" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 7.2v5l3.4 2.05" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.1v13.8M5.1 12h13.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5.15 7.15h13.7M9.1 7V5.3a1.3 1.3 0 0 1 1.3-1.3h3.2a1.3 1.3 0 0 1 1.3 1.3V7m-7.2 3.15.45 8.15a2.1 2.1 0 0 0 2.1 2h3.5a2.1 2.1 0 0 0 2.1-2l.45-8.15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.9" cy="10.9" r="6.65" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8.8 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6.2 9.2 5.8 5.8 5.8-5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-min" viewBox="0 0 24 24"><path d="M5.5 12h13" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+      <symbol id="i-max" viewBox="0 0 24 24"><rect x="5.9" y="5.9" width="12.2" height="12.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.3 7.15-4.65 4.8 4.65 4.8m7.4-9.6 4.65 4.8-4.65 4.8M13.8 4.9l-3.5 14.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.15 3.75H7.2a2.3 2.3 0 0 0-2.3 2.3v11.9a2.3 2.3 0 0 0 2.3 2.3h9.6a2.3 2.3 0 0 0 2.3-2.3V9.5l-5.95-5.75Zm0 0v4.45a1.3 1.3 0 0 0 1.3 1.3h4.65M8.65 13.2h6.7m-6.7 3.25h4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-seal" viewBox="0 0 24 24"><path d="M12 3.35 14.35 5l3-.15.85 2.9 2.45 1.8-1 2.9 1 2.9-2.45 1.8-.85 2.9-3-.15L12 20.65 9.65 19l-3 .15-.85-2.9-2.45-1.8 1-2.9-1-2.9 2.45-1.8.85-2.9 3 .15L12 3.35Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="m8.45 12.05 2.3 2.3 4.7-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h7m4 0h3M5 17h3m4 0h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="7" r="2.15" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="10" cy="17" r="2.15" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 10.8v5.05" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="7.65" r="1.05" fill="currentColor"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.9 5.5v13a1 1 0 0 0 1.55.84l9.6-6.5a1 1 0 0 0 0-1.68l-9.6-6.5A1 1 0 0 0 7.9 5.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor"/></symbol>
+      <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M4 4 20 20M8.1 12.25a6.2 6.2 0 0 1 4-1.7m3.8.9a6.3 6.3 0 0 1 1.7 1.05M5.8 8.6a10 10 0 0 1 2.35-1.45m3.25-1a9.8 9.8 0 0 1 6.8 2.7M9.5 16a3.7 3.7 0 0 1 5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="19.2" r="1.05" fill="currentColor"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4.4v14.2m0 0 5.2-5.2M12 18.6l-5.2-5.2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M13.1 4.2c3.3-1.2 6.4-1 7.5.1 1.1 1.1 1.3 4.2.1 7.5-1.1 3.1-4.2 5.7-7.9 7.1l-3.5-3.5c1.4-3.7 4-6.8 7.1-7.9l-3.3-3.3ZM9.3 15.4 5.8 18.9M7.1 12.3l-3.3.3 2.6 4.5M11.7 16.9l-.3 3.3 4.5-2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.3" cy="8.7" r="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.3 15.5c-.1 2.2.4 4.2 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3.3 8.1 4.4v8.6L12 20.7l-8.1-4.4V7.7L12 3.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m3.9 7.7 8.1 4.4 8.1-4.4M12 12.1v8.6M7.9 5.5l8.2 4.4v3.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.4a2 2 0 0 1 2-2h4l2 2.3h7a2 2 0 0 1 2 2v7.9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15m0 0-5.6-5.6M19.5 12l-5.6 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m19 3 .7 2.3L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7L19 3Z" fill="currentColor"/></symbol>
+      <symbol id="i-spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".28"/><path d="M12 3.7a8.3 8.3 0 0 1 8.3 8.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6m0-6-8.4 8.4M9.6 5.5H6.4a1.9 1.9 0 0 0-1.9 1.9v10.2a1.9 1.9 0 0 0 1.9 1.9h10.2a1.9 1.9 0 0 0 1.9-1.9v-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><img src="../../assets/app-icon.png" alt="" draggable="false"></div>
+        <div class="brand-copy"><strong>svfic</strong><span>授权工作台</span></div>
+      </div>
+
+      <div class="nav-caption">工作空间</div>
+      <nav class="nav-list" aria-label="主导航">
+        <button class="nav-item active" type="button" data-page="sign" aria-current="page">
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-sign"></use></svg><span>签发许可</span>
+        </button>
+        <button class="nav-item" type="button" data-page="verify">
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-shield"></use></svg><span>验证许可</span>
+        </button>
+        <button class="nav-item" type="button" data-page="library">
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-library"></use></svg><span>许可证库</span><span class="nav-count" id="navCount">0</span>
+        </button>
+        <button class="nav-item" type="button" data-page="keys">
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-key"></use></svg><span>密钥管理</span>
+        </button>
+        <button class="nav-item" type="button" data-page="deploy">
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-rocket"></use></svg><span>独立部署</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="trust-card">
+        <div class="trust-card-head"><div class="trust-orb"><svg aria-hidden="true"><use href="#i-lock"></use></svg></div><span>LOCAL TRUST</span></div>
+        <strong>只在本机签名</strong>
+        <p>私钥由系统钥匙串加密保管，不会离开这台设备。</p>
+        <div class="trust-foot"><span class="pulse-dot"></span>RSA-2048 · SHA-256</div>
+      </div>
+      <a class="homepage-link" id="homepageLink" href="https://www.svfic.com/" target="_blank" rel="noopener noreferrer" title="打开 svfic 主页 https://www.svfic.com/" aria-label="打开 svfic 主页 https://www.svfic.com/">
+        <span class="homepage-icon"><svg aria-hidden="true"><use href="#i-external"></use></svg></span>
+        <span class="homepage-copy"><strong>访问 svfic 主页</strong><small>www.svfic.com</small></span>
+        <svg class="homepage-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </a>
+      <div class="sidebar-foot">
+        <span><span class="online-dot"></span>离线就绪</span>
+        <span id="versionText">v1.0.0</span>
+      </div>
+    </aside>
+
+    <div class="main-pane">
+      <header class="titlebar">
+        <div class="titlebar-start">
+          <span class="mode-pill"><svg aria-hidden="true"><use href="#i-wifi-off"></use></svg>本地模式</span>
+          <span class="titlebar-path">工作台<span class="slash">/</span><b id="crumb">签发许可</b></span>
+        </div>
+        <div class="titlebar-note"><span class="titlebar-dot"></span>凭证与密钥仅存于此设备</div>
+        <div class="window-controls">
+          <button type="button" class="window-btn" id="winMin" aria-label="最小化"><svg aria-hidden="true"><use href="#i-min"></use></svg></button>
+          <button type="button" class="window-btn" id="winMax" aria-label="最大化"><svg aria-hidden="true"><use href="#i-max"></use></svg></button>
+          <button type="button" class="window-btn close" id="winClose" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"></use></svg></button>
+        </div>
+      </header>
+
+      <main class="page-scroller" id="pageScroller">
+        <div class="page-wrap">
+          <!-- SIGN -->
+          <section class="view active" data-view="sign" aria-labelledby="signTitle">
+            <div class="page-head">
+              <div>
+                <div class="overline">LICENSE STUDIO</div>
+                <h1 id="signTitle">签发许可证</h1>
+                <p>为离线应用创建经过 RSA 签名的授权凭证。</p>
+              </div>
+              <button class="btn ghost" type="button" id="resetForm"><svg aria-hidden="true"><use href="#i-refresh"></use></svg>重置表单</button>
+            </div>
+            <div class="workspace">
+              <section class="panel form-panel" aria-label="授权详情">
+                <div class="panel-heading">
+                  <div class="heading-icon"><svg aria-hidden="true"><use href="#i-sliders"></use></svg></div>
+                  <div class="heading-copy"><h2>授权详情</h2><p>定义版本、有效期与设备范围</p></div>
+                  <span class="tech-tag">RSA-SHA256</span>
+                </div>
+                <form id="signForm" novalidate autocomplete="off">
+                  <div class="field">
+                    <div class="field-label-row"><label for="licenseId">授权编号</label><span class="field-hint">唯一许可标识</span></div>
+                    <div class="input-shell">
+                      <input id="licenseId" name="licenseId" type="text" maxlength="31" spellcheck="false" placeholder="例如 SVFIC-2026-8F2A" aria-describedby="licenseIdError">
+                      <button type="button" class="trailing-btn" id="regenId"><svg aria-hidden="true"><use href="#i-refresh"></use></svg>换一个</button>
+                    </div>
+                    <small class="field-error" id="licenseIdError" aria-live="polite"></small>
+                  </div>
+
+                  <div class="field">
+                    <div class="field-label-row"><label id="typeLabel">授权版本</label><span class="field-hint">写入 type 字段</span></div>
+                    <div class="segmented" id="typeSegment" role="radiogroup" aria-labelledby="typeLabel">
+                      <button type="button" role="radio" aria-checked="true" class="active" data-type="PRO">专业版<span>PRO</span></button>
+                      <button type="button" role="radio" aria-checked="false" data-type="TEAM">团队版<span>TEAM</span></button>
+                      <button type="button" role="radio" aria-checked="false" data-type="ENTERPRISE">企业版<span>ENTERPRISE</span></button>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <div class="field-label-row">
+                      <label for="issued">有效期</label>
+                      <div class="mini-segments" id="presetSegment" aria-label="有效期预设">
+                        <button type="button" data-days="30">30 天</button>
+                        <button type="button" data-days="365" class="active">1 年</button>
+                        <button type="button" data-days="1095">3 年</button>
+                      </div>
+                    </div>
+                    <div class="date-pair">
+                      <div class="date-shell"><span class="date-caption">签发日</span><input id="issued" name="issued" type="date" aria-label="签发日期"></div>
+                      <div class="date-connector" aria-hidden="true"><span></span><svg><use href="#i-chevron"></use></svg></div>
+                      <div class="date-shell"><span class="date-caption">到期日</span><input id="expires" name="expires" type="date" aria-label="到期日期"></div>
+                    </div>
+                    <small class="field-error" id="dateError" aria-live="polite"></small>
+                  </div>
+
+                  <div class="device-panel">
+                    <div class="device-head">
+                      <div class="device-title">
+                        <span class="tiny-icon"><svg aria-hidden="true"><use href="#i-devices"></use></svg></span>
+                        <div><h3>设备绑定</h3><p>将授权限制在一至两台指定设备</p></div>
+                      </div>
+                      <div class="switch-wrap"><span>双机授权</span><button type="button" class="ios-switch" id="dualToggle" role="switch" aria-checked="false" aria-label="启用双机授权"><span></span></button></div>
+                    </div>
+                    <div class="machine-field">
+                      <div class="field-label-row">
+                        <label for="machine1">主设备机器码</label>
+                        <button type="button" class="inline-action" id="readMachine"><svg aria-hidden="true"><use href="#i-laptop"></use></svg><span id="readMachineLabel">读取本机</span></button>
+                      </div>
+                      <div class="input-shell mono"><input id="machine1" name="machine1" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="粘贴 64 位设备指纹"></div>
+                    </div>
+                    <div class="machine-field dual-field" id="dualField" hidden>
+                      <div class="field-label-row"><label for="machine2">第二设备机器码</label><span class="field-hint">允许在另一台设备上激活</span></div>
+                      <div class="input-shell mono"><input id="machine2" name="machine2" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="粘贴第二台设备的指纹"></div>
+                    </div>
+                    <small class="field-error machine-error" id="machineError" aria-live="polite"></small>
+                    <div class="device-foot"><svg aria-hidden="true"><use href="#i-lock"></use></svg><span>64 位 SHA-256 设备指纹，仅在本机用于签名。</span></div>
+                  </div>
+
+                  <div class="form-footer">
+                    <div class="signing-note">
+                      <span class="note-icon"><svg aria-hidden="true"><use href="#i-key"></use></svg></span>
+                      <div><span>正在使用</span><strong id="signingKeyName">载入密钥中…</strong></div>
+                    </div>
+                    <button type="submit" class="btn primary" id="signButton"><svg aria-hidden="true"><use href="#i-seal"></use></svg><span>生成并签发</span></button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="panel preview-panel" aria-label="许可证预览">
+                <div class="preview-head"><h2>签发预览</h2><span class="status-pill pending" id="previewStatus"><span class="dot"></span>待签发</span></div>
+                <div class="pass license-pass tone-pro" id="licensePass">
+                  <svg class="pass-art" viewBox="0 0 400 224" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="passGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8DD7FF" stop-opacity=".2"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+                    </defs>
+                    <circle cx="352" cy="4" r="130" fill="url(#passGlow)"/><circle cx="352" cy="4" r="103" fill="none" stroke="#fff" stroke-opacity=".10"/><circle cx="352" cy="4" r="77" fill="none" stroke="#fff" stroke-opacity=".10"/><circle cx="352" cy="4" r="51" fill="none" stroke="#fff" stroke-opacity=".10"/>
+                    <path d="M-30 175C76 103 167 232 430 67" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="1.1"/>
+                    <path d="M-30 195C100 116 174 247 430 93" fill="none" stroke="#fff" stroke-opacity=".055" stroke-width="1.1"/>
+                    <g fill="#fff" fill-opacity=".15"><circle cx="27" cy="30" r="1"/><circle cx="268" cy="33" r="1"/><circle cx="290" cy="60" r=".8"/><circle cx="242" cy="108" r=".8"/></g>
+                  </svg>
+                  <div class="pass-top">
+                    <div class="pass-brand"><span class="pass-mark"><img src="../../assets/app-icon.png" alt="" draggable="false"></span><span class="pass-wordmark">svfic<small>LICENSE</small></span></div>
+                    <span class="pass-keytag">RSA<br><b>2048</b></span>
+                  </div>
+                  <div class="pass-middle">
+                    <span class="pass-overline">AUTHORIZED EDITION</span>
+                    <div class="pass-tier" id="passType">PRO</div>
+                    <div class="pass-id" id="passId">SVFIC-2026-0000</div>
+                  </div>
+                  <div class="pass-bottom">
+                    <div class="pass-until"><span>VALID UNTIL</span><strong id="passExpiry">—</strong></div>
+                    <span class="pass-seal" id="passSeal"><svg aria-hidden="true"><use id="passSealIcon" href="#i-clock"></use></svg></span>
+                  </div>
+                </div>
+
+                <div class="detail-list">
+                  <div class="detail-row"><span><svg aria-hidden="true"><use href="#i-devices"></use></svg>设备范围</span><strong id="previewDevices">1 台设备</strong></div>
+                  <div class="detail-row"><span><svg aria-hidden="true"><use href="#i-key"></use></svg>签名密钥</span><strong id="previewKey">—</strong></div>
+                  <div class="detail-row"><span><svg aria-hidden="true"><use href="#i-seal"></use></svg>公钥指纹</span><code id="previewFingerprint">—</code></div>
+                </div>
+
+                <div class="output-panel">
+                  <div class="output-head"><span><svg aria-hidden="true"><use href="#i-code"></use></svg>许可证文本</span><small id="outputSize">尚未生成</small></div>
+                  <div class="output-body empty" id="outputBody">
+                    <div class="output-placeholder" id="outputPlaceholder"><svg aria-hidden="true"><use href="#i-seal"></use></svg><span>完成签发后，完整凭证会显示在这里</span></div>
+                    <pre id="previewOutput" tabindex="0" hidden></pre>
+                  </div>
+                </div>
+                <div class="preview-actions">
+                  <button type="button" class="btn secondary" id="copyLicense" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg>复制许可证</button>
+                  <button type="button" class="btn secondary" id="exportLicense" disabled><svg aria-hidden="true"><use href="#i-export"></use></svg>导出授权</button>
+                </div>
+                <button type="button" class="preview-deploy-link" id="previewDeployLink"><span><svg aria-hidden="true"><use href="#i-package"></use></svg><span><strong>已签发，准备直接使用？</strong><small>把授权部署到原目录</small></span></span><svg aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+              </section>
+            </div>
+            <div class="runtime-card" id="runtimeCard" data-phase="idle" aria-label="运行时启动">
+                <div class="runtime-main">
+                  <span class="runtime-icon"><svg aria-hidden="true"><use id="runtimeActionIcon" href="#i-play"></use></svg></span>
+                  <div class="runtime-copy" aria-live="polite">
+                    <span class="runtime-kicker">RUNTIME LAUNCH</span>
+                    <strong id="runtimeStatus">运行时启动</strong>
+                    <small id="runtimeDetail">签发有效许可证后，可在这里启动 Svfic。</small>
+                  </div>
+                  <button type="button" class="btn primary runtime-action" id="runtimeAction" disabled><span id="runtimeActionLabel">启动 Svfic</span></button>
+                </div>
+                <div class="runtime-target-row">
+                  <svg aria-hidden="true"><use href="#i-file"></use></svg><span>目标程序</span>
+                  <code id="runtimeTargetPath" title="">尚未找到原始 Svfic v1.52</code>
+                  <button type="button" class="inline-action" id="chooseRuntimeTarget">选择 Svfic.exe</button>
+                </div>
+              </div>
+
+          </section>
+
+          <!-- VERIFY -->
+          <section class="view" data-view="verify" aria-labelledby="verifyTitle" hidden>
+            <div class="page-head">
+              <div><div class="overline">TRUST CHECK</div><h1 id="verifyTitle">验证许可证</h1><p>离线校验签名、有效期与设备绑定，不修改任何文件。</p></div>
+            </div>
+            <div class="verify-layout">
+              <section class="panel verify-panel" aria-label="待验证许可证">
+                <div class="panel-heading">
+                  <div class="heading-icon mint"><svg aria-hidden="true"><use href="#i-shield"></use></svg></div>
+                  <div class="heading-copy"><h2>验证材料</h2><p>粘贴或许可证文件内容</p></div>
+                </div>
+                <div class="verify-field">
+                  <div class="field-label-row"><label for="verifyInput">许可证 JSON</label><button class="inline-action" type="button" id="pickLicense"><svg aria-hidden="true"><use href="#i-file"></use></svg>选择授权文件</button></div>
+                  <div class="textarea-shell"><textarea id="verifyInput" spellcheck="false" placeholder="{&#10;  &quot;license_id&quot;: &quot;…&quot;,&#10;  &quot;signature&quot;: &quot;…&quot;&#10;}"></textarea></div>
+                </div>
+                <div class="field">
+                  <div class="field-label-row"><label for="verifyKey">验证公钥</label><span class="field-hint">选择签发时使用的密钥</span></div>
+                  <div class="select-shell"><svg class="select-icon" aria-hidden="true"><use href="#i-key"></use></svg><select id="verifyKey" aria-label="验证公钥"></select><svg class="select-chevron" aria-hidden="true"><use href="#i-down"></use></svg></div>
+                </div>
+                <div class="field">
+                  <div class="field-label-row"><label for="verifyMachine">比对机器码</label><span class="field-hint">可选 · 留空仅验证签名与有效期</span></div>
+                  <div class="input-shell mono"><input id="verifyMachine" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="粘贴目标设备的 64 位指纹"><button type="button" class="trailing-btn" id="verifyLocal"><svg aria-hidden="true"><use href="#i-laptop"></use></svg>读取本机</button></div>
+                </div>
+                <button class="btn primary wide" type="button" id="verifyButton"><svg aria-hidden="true"><use href="#i-shield"></use></svg><span>开始验证</span></button>
+                <p class="privacy-note"><svg aria-hidden="true"><use href="#i-lock"></use></svg>所有校验均在本地完成，许可证不会上传。</p>
+              </section>
+              <section class="panel result-panel" id="resultPanel" aria-live="polite">
+                <div class="result-empty" id="resultEmpty">
+                  <div class="scan-illustration">
+                    <svg viewBox="0 0 240 190" aria-hidden="true">
+                      <defs><radialGradient id="scanHalo" cx="50%" cy="46%" r="55%"><stop offset="0" stop-color="#69B7FF" stop-opacity=".25"/><stop offset="1" stop-color="#69B7FF" stop-opacity="0"/></radialGradient></defs>
+                      <circle cx="120" cy="87" r="82" fill="url(#scanHalo)"/><circle cx="120" cy="87" r="69" fill="none" stroke="#CCDFF6" stroke-dasharray="3 8" stroke-linecap="round"/><circle cx="120" cy="87" r="52" fill="#fff" stroke="#DDEAFB"/>
+                      <path d="M120 48c13 9 28 14 41 15v30c0 24-15 43-41 53-26-10-41-29-41-53V63c13-1 28-6 41-15Z" fill="#F2F8FF" stroke="#1785F5" stroke-width="2.4" stroke-linejoin="round"/><path d="m101 88 13 13 25-27" fill="none" stroke="#1785F5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      <g transform="translate(178 35)"><rect width="36" height="36" rx="12" fill="#fff" stroke="#DDEAFB"/><path d="M18 25V11m0 0-5 5m5-5 5 5" fill="none" stroke="#5D9CE7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+                      <g transform="translate(36 117)"><rect width="33" height="33" rx="11" fill="#fff" stroke="#DDEAFB"/><circle cx="16.5" cy="16.5" r="6.3" fill="none" stroke="#5D9CE7" stroke-width="2"/><path d="m16.5 13 3 3.4-3 3.4-3-3.4 3-3.4Z" fill="#5D9CE7"/></g>
+                      <circle cx="38" cy="42" r="3" fill="#A8CEFF"/><circle cx="202" cy="144" r="4" fill="#C5DEFA"/><circle cx="61" cy="23" r="2" fill="#CFE3FE"/>
+                    </svg>
+                  </div>
+                  <h2>等待验证</h2>
+                  <p>在左侧粘贴许可证内容，或从许可证库选择一条记录。</p>
+                  <div class="empty-ticks"><span><svg aria-hidden="true"><use href="#i-check"></use></svg>签名完整性</span><span><svg aria-hidden="true"><use href="#i-check"></use></svg>有效期</span><span><svg aria-hidden="true"><use href="#i-check"></use></svg>设备绑定</span></div>
+                </div>
+                <div class="result-content" id="resultContent" hidden>
+                  <div class="result-hero" id="resultHero">
+                    <div class="result-icon"><svg aria-hidden="true"><use id="resultIcon" href="#i-check"></use></svg></div>
+                    <span class="result-code" id="resultCode">VERIFICATION · CODE 0</span>
+                    <h2 id="resultTitle">验证通过</h2>
+                    <p id="resultReason"></p>
+                  </div>
+                  <div class="checklist" aria-label="逐项验证结果">
+                    <div class="check-row" data-check="format"><span class="check-glyph"><svg aria-hidden="true"><use href="#i-check"></use></svg></span><div><strong>文档结构</strong><small>许可证字段完整且可解析</small></div><span class="check-state">通过</span></div>
+                    <div class="check-row" data-check="signature"><span class="check-glyph"><svg aria-hidden="true"><use href="#i-check"></use></svg></span><div><strong>数字签名</strong><small>RSA-SHA256 · 所选验证公钥</small></div><span class="check-state">通过</span></div>
+                    <div class="check-row" data-check="machine"><span class="check-glyph"><svg aria-hidden="true"><use href="#i-check"></use></svg></span><div><strong>设备绑定</strong><small>机器码是否位于授权范围</small></div><span class="check-state">通过</span></div>
+                    <div class="check-row" data-check="period"><span class="check-glyph"><svg aria-hidden="true"><use href="#i-check"></use></svg></span><div><strong>有效期限</strong><small>按到期日 23:59:59 UTC 判定</small></div><span class="check-state">通过</span></div>
+                  </div>
+                  <div class="doc-summary" id="docSummary">
+                    <div><span>授权编号</span><strong id="summaryId">—</strong></div><div><span>授权版本</span><strong id="summaryType">—</strong></div><div><span>到期日期</span><strong id="summaryExpires">—</strong></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- LIBRARY -->
+          <section class="view" data-view="library" aria-labelledby="libraryTitle" hidden>
+            <div class="page-head">
+              <div><div class="overline">ISSUED RECORDS</div><h1 id="libraryTitle">许可证库</h1><p>所有签发过的凭证都保存在这台设备上。</p></div>
+              <button class="btn primary compact" type="button" data-goto-sign><svg aria-hidden="true"><use href="#i-plus"></use></svg>新建签发</button>
+            </div>
+            <section class="panel library-panel">
+              <div class="library-toolbar">
+                <div class="search-shell"><svg aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="librarySearch" placeholder="搜索授权编号、版本或密钥" aria-label="搜索许可证"></div>
+                <div class="segmented filter-segment" id="libraryFilter" role="group" aria-label="按状态筛选">
+                  <button type="button" class="active" data-filter="all">全部</button><button type="button" data-filter="valid">有效</button><button type="button" data-filter="expired">已过期</button>
+                </div>
+                <span class="library-total" id="libraryTotal">0 条记录</span>
+              </div>
+              <div class="license-list" id="libraryList"></div>
+            </section>
+          </section>
+
+          <!-- KEYS -->
+          <section class="view" data-view="keys" aria-labelledby="keysTitle" hidden>
+            <div class="page-head">
+              <div><div class="overline">KEYCHAIN</div><h1 id="keysTitle">密钥管理</h1><p>管理签名密钥与受信任的验证公钥。</p></div>
+              <div class="head-actions"><button class="btn secondary compact" type="button" id="openImport"><svg aria-hidden="true"><use href="#i-upload"></use></svg>导入私钥</button><button class="btn primary compact" type="button" id="openGenerate"><svg aria-hidden="true"><use href="#i-plus"></use></svg>新建密钥</button></div>
+            </div>
+            <div class="keys-layout">
+              <section class="panel key-list-panel">
+                <div class="key-list-head"><h2>密钥链</h2><span id="keyCount">0 个公钥</span></div>
+                <div class="key-list" id="keyList"></div>
+                <div class="keychain-note"><span class="note-glyph"><svg aria-hidden="true"><use href="#i-lock"></use></svg></span><p><strong>私钥不离开本机</strong>导出的私钥文件请妥善保管；丢失私钥将无法使用该密钥继续签发。</p></div>
+              </section>
+              <section class="panel key-detail-panel" id="keyDetailPanel">
+                <div class="key-detail-empty" id="keyDetailEmpty"><p>从左侧选择一把密钥查看详情。</p></div>
+                <div id="keyDetail" hidden>
+                  <div class="key-identity">
+                    <div class="key-avatar" id="keyAvatar"><svg aria-hidden="true"><use href="#i-key"></use></svg></div>
+                    <div class="key-identity-copy"><span class="key-kicker" id="keyKicker">SIGNING KEY</span><h2 id="keyDetailName">—</h2><div class="key-tags" id="keyDetailTags"></div></div>
+                  </div>
+                  <div class="fingerprint-panel"><div class="fingerprint-head"><span>公钥指纹</span><small>SPKI · SHA-256</small></div><code id="keyDetailFingerprint">—</code></div>
+                  <div class="key-properties">
+                    <div><span>算法</span><strong id="keyAlgorithm">RSA · PKCS#1 v1.5</strong></div><div><span>摘要</span><strong>SHA-256</strong></div>
+                    <div><span>创建时间</span><strong id="keyCreated">—</strong></div><div><span>保护方式</span><strong id="keyProtection">—</strong></div>
+                  </div>
+                  <div class="key-notice" id="keyNotice"><svg aria-hidden="true"><use href="#i-info"></use></svg><p></p></div>
+                  <div class="key-actions">
+                    <button type="button" class="btn primary" id="setActiveKey"><svg aria-hidden="true"><use href="#i-checkcircle"></use></svg><span>设为签发密钥</span></button>
+                    <button type="button" class="btn secondary" id="exportPublicKey"><svg aria-hidden="true"><use href="#i-export"></use></svg>导出公钥</button>
+                    <button type="button" class="btn secondary danger-text" id="exportPrivateKey"><svg aria-hidden="true"><use href="#i-export"></use></svg>导出私钥</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- DEPLOY -->
+          <section class="view" data-view="deploy" aria-labelledby="deployTitle" hidden>
+            <div class="page-head">
+              <div>
+                <div class="overline">DEPLOY STUDIO</div>
+                <h1 id="deployTitle">原目录部署</h1>
+                <p>把已验证的授权接入 Svfic 原目录。原有 EXE、DLL 与许可证保留原样，之后直接启动 Svfic.exe。</p>
+              </div>
+              <span class="deploy-head-badge"><svg aria-hidden="true"><use href="#i-package"></use></svg>原件不改 · 原目录直接运行</span>
+            </div>
+            <div class="deploy-layout">
+              <section class="panel deploy-panel" aria-label="部署设置">
+                <div class="panel-heading">
+                  <div class="heading-icon"><svg aria-hidden="true"><use href="#i-rocket"></use></svg></div>
+                  <div class="heading-copy"><h2>把授权部署到原目录</h2><p>核对目录、选定凭证，一次完成原目录接入</p></div>
+                  <span class="tech-tag">IN-PLACE</span>
+                </div>
+                <ol class="deploy-steps">
+                  <li class="deploy-step">
+                    <span class="step-no">01</span>
+                    <div class="step-body">
+                      <div class="step-title"><h3>Svfic 原目录</h3><span class="step-state" id="deploySourceState">正在检查…</span></div>
+                      <p>选择未修改的 Svfic v1.52 程序目录。EXE、DLL 与现有文件都不会被改写。</p>
+                      <div class="path-picker">
+                        <span class="path-icon"><svg aria-hidden="true"><use href="#i-folder"></use></svg></span>
+                        <div class="path-copy"><span>将就地接入的目录</span><code id="deploySourcePath" title="">—</code></div>
+                        <button type="button" class="btn secondary compact" id="chooseDeploySource">选择目录…</button>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="deploy-step">
+                    <span class="step-no">02</span>
+                    <div class="step-body">
+                      <div class="step-title"><h3>原目录接入</h3><span class="step-hint">不覆盖程序与旧许可证</span></div>
+                      <p>svfic 在所选目录添加 <code>version.dll</code> 与专属 <code>.certa</code> 数据，无需复制程序或选择保存位置。</p>
+                      <div class="path-picker">
+                        <span class="path-icon"><svg aria-hidden="true"><use href="#i-package"></use></svg></span>
+                        <div class="path-copy"><span>新增内容 · 随原目录保存</span><code id="deployDestinationPath" title="">适配器 version.dll + 专属数据 .certa</code></div>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="deploy-step">
+                    <span class="step-no">03</span>
+                    <div class="step-body">
+                      <div class="step-title"><h3>绑定许可证</h3><span class="step-hint">来自本机许可证库</span></div>
+                      <p>选择有效的本机证书；安装时只替换整份专属授权与内存信任公钥。</p>
+                      <div class="deploy-license-row">
+                        <div class="select-shell">
+                          <svg class="select-icon" aria-hidden="true"><use href="#i-seal"></use></svg>
+                          <label class="sr-only" for="deployLicense">部署使用的许可证</label>
+                          <select id="deployLicense" aria-label="部署使用的许可证"></select>
+                          <svg class="select-chevron" aria-hidden="true"><use href="#i-down"></use></svg>
+                        </div>
+                        <button type="button" class="btn secondary compact" id="deployToSign"><svg aria-hidden="true"><use href="#i-plus"></use></svg>签发新凭证</button>
+                      </div>
+                      <div class="deploy-license-note" id="deployLicenseNote"><svg aria-hidden="true"><use href="#i-info"></use></svg><span>载入许可证中…</span></div>
+                    </div>
+                  </li>
+                </ol>
+                <div class="deploy-action-bar">
+                  <div class="deploy-safety" id="deploySafety"><svg aria-hidden="true"><use href="#i-shield"></use></svg><div><strong>原件零改写，启动不依赖 svfic</strong><span>核对 EXE / DLL 摘要；运行中仅在 Svfic 自身进程内换钥并隔离配置。</span></div></div>
+                  <button type="button" class="btn primary deploy-main" id="deployNow"><svg aria-hidden="true"><use href="#i-rocket"></use></svg><span>部署到原目录</span></button>
+                </div>
+              </section>
+              <section class="panel deploy-aside" aria-label="部署进度与结果">
+                <div class="deploy-art">
+                  <svg viewBox="0 0 430 148" aria-hidden="true">
+                    <defs><linearGradient id="deployArtA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f2ed"/><stop offset="1" stop-color="#eef7fd"/></linearGradient><linearGradient id="deployArtB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2260cf"/><stop offset="1" stop-color="#458be8"/></linearGradient></defs>
+                    <circle cx="216" cy="66" r="58" fill="#e9f3fc" opacity=".65"/><circle cx="216" cy="66" r="43" fill="none" stroke="#9ec7e6" stroke-dasharray="2 7" stroke-linecap="round"/>
+                    <g transform="translate(28 29)"><rect width="104" height="78" rx="15" fill="url(#deployArtA)" stroke="#bddcdb"/><rect x="16" y="16" width="33" height="32" rx="8" fill="#fff" stroke="#8fbcda" stroke-width="1.5"/><path d="M25 30h15m-15 6h10M62 22h25m-25 9h17m-17 9h22" fill="none" stroke="#6192ad" stroke-width="2.5" stroke-linecap="round"/><rect x="16" y="57" width="72" height="5" rx="2.5" fill="#bdd9dd"/></g>
+                    <path d="M139 67h48m0 0-12-10m12 10-12 10" fill="none" stroke="#558cc2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <g transform="translate(191 5)"><rect x="17" y="8" width="82" height="66" rx="15" fill="#203c60" opacity=".10"/><rect x="8" y="1" width="82" height="66" rx="15" fill="url(#deployArtB)" stroke="#77b2f0"/><path d="M29 21h23m-23 10h14" fill="none" stroke="#e9f5ff" stroke-width="3" stroke-linecap="round"/><g transform="translate(54 26) rotate(-38)"><path d="M15 0c6 4 6 9 3 15l-4 5H6l-3-5C0 9 2 4 7 0h8Z" fill="#fff"/><circle cx="9.5" cy="8" r="2.7" fill="#3274d7"/><path d="M5 19l-3 9 8-5m4-4 3 9-8-5" fill="#ffd287"/></g><circle cx="70" cy="42" r="2" fill="#c1e2ff"/><circle cx="60" cy="37" r="1.2" fill="#c1e2ff"/></g>
+                    <g transform="translate(302 43)"><rect width="101" height="65" rx="14" fill="#f5fbf9" stroke="#b9dbd4"/><circle cx="29" cy="27" r="13" fill="#d5efe5"/><path d="m23 27 4 4 8-8" fill="none" stroke="#198366" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M51 21h32m-32 11h23m-23 11h27" fill="none" stroke="#6aa49a" stroke-width="2.5" stroke-linecap="round"/><path d="m333 11 3.3 2-3.8 2.3M14 76l4.4 1.6-4 2.7" fill="none" stroke="#cfa76a" stroke-width="1.8" stroke-linecap="round"/></g>
+                  </svg>
+                </div>
+                <div class="deploy-flow" id="deployFlow">
+                  <h2>原件只读，授权随行</h2>
+                  <p>EXE、DLL 与许可证不改写。启动时只为该目录的 Svfic 进程换钥，并将计时和使用记录写入独立的 .certa 目录。</p>
+                  <ol class="deploy-progress" id="deployProgress">
+                    <li data-stage="source"><span class="progress-glyph"><svg aria-hidden="true"><use href="#i-file"></use></svg></span><div><strong>核对原件与目录</strong><small>只读检查 EXE、DLL 摘要及兼容性</small></div></li>
+                    <li data-stage="copy"><span class="progress-glyph"><svg aria-hidden="true"><use href="#i-copy"></use></svg></span><div><strong>准备专属授权</strong><small>暂存或备份 .certa，原文件保持不动</small></div></li>
+                    <li data-stage="patch"><span class="progress-glyph"><svg aria-hidden="true"><use href="#i-key"></use></svg></span><div><strong>接入进程内适配器</strong><small>新增 version.dll；启动时在内存中换入公钥</small></div></li>
+                    <li data-stage="verify"><span class="progress-glyph"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><strong>回读并验证</strong><small>核对适配器、专属许可与原程序摘要</small></div></li>
+                  </ol>
+                  <div class="deploy-message" id="deployMessage" role="status" aria-live="polite"><span>准备就绪后点击“部署到原目录”。</span></div>
+                </div>
+                <div class="deploy-result" id="deployResult" hidden>
+                  <div class="deploy-success-icon"><svg aria-hidden="true"><use href="#i-check"></use></svg></div>
+                  <span class="deploy-result-kicker" id="deployResultKicker">DEPLOYMENT COMPLETE</span>
+                  <h2 id="deployResultHeading">原目录已部署就绪</h2>
+                  <p id="deployResultPath">—</p>
+                  <div class="deploy-receipt">
+                    <div><span>已绑定许可</span><strong id="deployResultLicense">—</strong></div>
+                    <div><span>本次信任公钥 · SPKI SHA-256</span><code id="deployResultFingerprint">—</code></div>
+                    <div><span>原件 svfrt.dll SHA-256 · 保持相同</span><code id="deployResultDll">—</code></div>
+                  </div>
+                  <div class="deploy-result-actions">
+                    <button type="button" class="btn secondary compact" id="openDeployFolder"><svg aria-hidden="true"><use href="#i-folder"></use></svg>打开原目录</button>
+                    <button type="button" class="btn primary compact" id="launchDeploy"><svg aria-hidden="true"><use href="#i-play"></use></svg><span id="launchDeployLabel">启动 Svfic</span></button>
+                  </div>
+                  <div class="deploy-portable-hint">
+                    <svg aria-hidden="true"><use href="#i-info"></use></svg>
+                    <div><strong>以后直接打开原目录的 Svfic.exe</strong><span>无需打开 svfic。新增的 version.dll 与 .certa 随目录保留；程序还会在当前用户的 HKCU\Software\CertaResident 写入该目录专属的私有状态，不修改原 svfic 注册表项。</span></div>
+                  </div>
+                  <div class="deploy-runtime" id="deployRuntime" data-phase="idle" aria-live="polite">
+                    <span class="deploy-runtime-icon"><svg aria-hidden="true"><use href="#i-laptop"></use></svg></span>
+                    <div><strong id="deployRuntimeStatus">可直接启动 Svfic</strong><small id="deployRuntimeDetail">日常运行请双击原目录的 Svfic.exe；无需经过 svfic 或便携启动器。</small></div>
+                  </div>
+                  <button type="button" class="btn ghost deploy-again" id="deployAgain"><svg aria-hidden="true"><use href="#i-refresh"></use></svg>更新授权或重新部署</button>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="sheet-dialog" id="createDialog">
+    <form id="createKeyForm" novalidate>
+      <div class="dialog-head"><div class="dialog-icon blue"><svg aria-hidden="true"><use href="#i-key"></use></svg></div><button type="button" class="dialog-close" data-close-dialog="createDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+      <h2>新建签名密钥</h2><p class="dialog-desc">生成一对新的 RSA 密钥。公钥用于验证，私钥会经系统加密后仅保存在本机。</p>
+      <div class="field"><label for="newKeyLabel">密钥名称</label><div class="input-shell"><input id="newKeyLabel" type="text" maxlength="40" placeholder="例如 应用发布密钥" autocomplete="off"></div></div>
+      <div class="field"><div class="field-label-row"><span class="dialog-label">RSA 密钥长度</span><span class="field-hint">长度越长，强度越高</span></div>
+        <div class="segmented" id="bitsSegment" role="radiogroup" aria-label="RSA 密钥长度"><button type="button" role="radio" aria-checked="true" class="active" data-bits="2048">2048<span>标准</span></button><button type="button" role="radio" aria-checked="false" data-bits="3072">3072<span>增强</span></button><button type="button" role="radio" aria-checked="false" data-bits="4096">4096<span>更安全</span></button></div>
+      </div>
+      <small class="dialog-error" id="createKeyError" aria-live="polite"></small>
+      <div class="dialog-actions"><button type="button" class="btn secondary" data-close-dialog="createDialog">取消</button><button type="submit" class="btn primary" id="createKeySubmit"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>生成密钥</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet-dialog" id="importDialog">
+    <form id="importKeyForm" novalidate>
+      <div class="dialog-head"><div class="dialog-icon blue"><svg aria-hidden="true"><use href="#i-upload"></use></svg></div><button type="button" class="dialog-close" data-close-dialog="importDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+      <h2>导入签发私钥</h2><p class="dialog-desc">导入未加密的 RSA PEM 私钥。如果它与现有公钥匹配，会直接为该公钥启用签发能力。</p>
+      <div class="field"><div class="field-label-row"><label for="importPem">PEM 私钥</label><button type="button" class="inline-action" id="pickPrivateFile"><svg aria-hidden="true"><use href="#i-file"></use></svg>从文件读取</button></div>
+        <div class="textarea-shell compact"><textarea id="importPem" spellcheck="false" autocomplete="off" placeholder="-----BEGIN PRIVATE KEY-----&#10;…&#10;-----END PRIVATE KEY-----"></textarea></div></div>
+      <div class="field"><label for="importLabel">密钥名称 <span class="optional">可选</span></label><div class="input-shell"><input id="importLabel" type="text" maxlength="40" placeholder="留空则使用默认名称" autocomplete="off"></div></div>
+      <div class="secure-hint"><svg aria-hidden="true"><use href="#i-shield"></use></svg><span>支持 PKCS#8 与 PKCS#1 格式的 RSA 2048–8192 位私钥。</span></div>
+      <small class="dialog-error" id="importKeyError" aria-live="polite"></small>
+      <div class="dialog-actions"><button type="button" class="btn secondary" data-close-dialog="importDialog">取消</button><button type="submit" class="btn primary" id="importKeySubmit"><svg aria-hidden="true"><use href="#i-key"></use></svg><span>导入并启用</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet-dialog small" id="confirmDialog">
+    <div class="dialog-head"><div class="dialog-icon red"><svg aria-hidden="true"><use href="#i-trash"></use></svg></div><button type="button" class="dialog-close" data-close-dialog="confirmDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <h2>移除这条签发记录？</h2><p class="dialog-desc">记录 <strong id="confirmRecordName">—</strong> 将从本机许可证库中移除。已导出的许可证文件不受影响。</p>
+    <div class="dialog-actions"><button type="button" class="btn secondary" data-close-dialog="confirmDialog">保留记录</button><button type="button" class="btn danger" id="confirmDelete"><svg aria-hidden="true"><use href="#i-trash"></use></svg>移除</button></div>
+  </dialog>
+
+  <dialog class="sheet-dialog placement-dialog" id="placeLicenseDialog" aria-labelledby="placeLicenseTitle">
+    <div class="dialog-head"><div class="dialog-icon blue"><svg aria-hidden="true"><use href="#i-file"></use></svg></div><button type="button" class="dialog-close" data-close-dialog="placeLicenseDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <h2 id="placeLicenseTitle">放入 Svfic 授权目录？</h2>
+    <p class="dialog-desc"><strong id="placeLicenseFileName">license.json</strong> 已导出。是否将这份授权放入 Svfic 查找许可证的路径，省去手动复制？</p>
+    <div class="placement-target"><span>Svfic 查找的授权文件</span><code id="placeLicenseTarget">—</code></div>
+    <p class="placement-note">如目标位置已有 license.json，将用本次导出的授权替换。</p>
+    <small class="dialog-error" id="placeLicenseError" aria-live="polite"></small>
+    <div class="dialog-actions"><button type="button" class="btn secondary" data-close-dialog="placeLicenseDialog">暂不放入</button><button type="button" class="btn primary" id="confirmPlaceLicense"><svg aria-hidden="true"><use href="#i-export"></use></svg><span>放入授权目录</span></button></div>
+  </dialog>
+
+  <input type="file" id="verifyFile" accept=".lic,.json,.txt,application/json" hidden>
+  <input type="file" id="privateFile" accept=".pem,.key,.txt,text/plain" hidden>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

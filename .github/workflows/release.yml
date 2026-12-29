@@ -1,0 +1,92 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: '创建或更新 GitHub Release（取消勾选则只打包并上传工作流工件）'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Windows x64 package
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.22.3'
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Resolve version and verify tag
+        id: meta
+        shell: pwsh
+        run: |
+          $pkg = Get-Content -Raw -Encoding UTF8 package.json | ConvertFrom-Json
+          $version = $pkg.version
+          $tag = "v$version"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) {
+            throw "Tag '$env:GITHUB_REF_NAME' does not match package.json version '$version' (expected '$tag')."
+          }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Prepare Electron runtime
+        shell: pwsh
+        run: ./scripts/prepare-runtime.ps1
+
+      - name: Install dependencies
+        shell: pwsh
+        run: npm ci --include=dev --no-audit --no-fund
+
+      - name: Run tests
+        shell: pwsh
+        run: npm test
+
+      - name: Pack portable release
+        shell: pwsh
+        run: npm run pack
+
+      - name: Verify packaged application
+        shell: pwsh
+        run: npm run verify
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: svfic-${{ steps.meta.outputs.version }}-win-x64
+          path: |
+            dist/svfic-Portable-*.zip
+            dist/release.json
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag' || inputs.publish
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: svfic ${{ steps.meta.outputs.tag }}
+          files: |
+            dist/svfic-Portable-*.zip
+            dist/release.json
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          generate_release_notes: true

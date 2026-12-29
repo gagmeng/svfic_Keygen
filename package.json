@@ -1,0 +1,23 @@
+{
+  "name": "svfic-license-studio",
+  "productName": "svfic",
+  "version": "1.0.0",
+  "description": "离线 RSA 许可证签发、验证、原目录部署与密钥管理工作台",
+  "main": "src/main.js",
+  "private": true,
+  "author": "svfic",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node scripts/launch.js",
+    "test": "node --test test/core.test.js test/resident.test.js test/deploy-live.test.js test/runtime.test.js",
+    "test:e2e": "node scripts/e2e.js",
+    "test:e2e:source": "node scripts/e2e.js --executable runtime/electron/electron.exe",
+    "pack": "node scripts/build.js",
+    "verify": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "asar": "3.2.0",
+    "playwright-core": "1.65.0",
+    "rcedit": "5.0.2"
+  }
+}

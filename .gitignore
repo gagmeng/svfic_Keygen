@@ -1,0 +1,15 @@
+# 本地依赖与可再生成的构建产物：由 GitHub Actions 或 npm run pack 重新生成
+/node_modules/
+/runtime/
+/dist/
+
+# scripts/build.js 的临时暂存目录
+/.certa-build-*/
+
+# 历史本地分析稿与旧验收材料（含本机样本标识/路径），不作为公开源码或发布资产
+/公钥替换与授权使用说明.md
+/授权算法分析报告.md
+/docs/*.log
+/docs/icon-review.png
+/docs/screenshots/*
+!/docs/screenshots/guide-*.png
