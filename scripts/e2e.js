@@ -424,7 +424,14 @@ async function run() {
   }));
   assert.equal(localInfo.name, 'svfic');
   assert.equal(localInfo.userData, isolated);
-  pass('PowerShell / CIM 实机取证式读取机器码', `${localMachine.slice(0, 16)}…`);
+  const packagedReader = process.argv.includes('--executable')
+    ? path.join(path.dirname(path.resolve(process.argv[process.argv.indexOf('--executable') + 1])), 'resources', 'native', 'svfic_hardware_reader.exe')
+    : path.join(ROOT, 'assets', 'native', 'svfic_hardware_reader.exe');
+  assert.equal(fs.existsSync(packagedReader), true, '使用的本机硬件读取器不存在');
+  const hardware = await app.evaluate(() => window.certa.machine.local());
+  assert.equal(hardware.ok, true, JSON.stringify(hardware.error));
+  assert.equal(hardware.data.machineId, localMachine);
+  pass('原生硬件读取器读取真实机器码，界面输入与本地 IPC 一致', `${localMachine.slice(0, 16)}…`);
 
   await page.locator('#machine1').fill(M1.toUpperCase());
   await page.locator('#signButton').click();

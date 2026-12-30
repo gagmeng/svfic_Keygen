@@ -14,7 +14,7 @@ const {
   publicKeyDetails, samePublicKey, createKeyPairAsync, inspectPrivateKey,
 } = require('./core/keys');
 const { targetPublicKeyPem, targetFingerprint } = require('./core/official-key');
-const { readLocalHardware } = require('./core/machine');
+const { readLocalHardware, MachineFingerprintError } = require('./core/machine');
 const { Store } = require('./core/store');
 const {
   HELPER_FILENAME, runtimePublicKey, validateRuntimeLicense, resolveDefaultTarget,
@@ -22,7 +22,6 @@ const {
 const { RuntimeLauncher } = require('./runtime');
 const { DeployError } = require('./deploy');
 const { installDeploymentIpc } = require('./deployment-ipc');
-const { readLocalHardware: residentMachineId } = require('./core/machine');
 
 app.setName('svfic');
 const userDataOverride = process.env.CERTA_USER_DATA;
@@ -83,6 +82,9 @@ function fail(error) {
     return { ok: false, error: errorView };
   }
   if (error instanceof LicenseError) {
+    return { ok: false, error: { message: error.message, code: error.code, field: error.field } };
+  }
+  if (error instanceof MachineFingerprintError) {
     return { ok: false, error: { message: error.message, code: error.code, field: error.field } };
   }
   return {
@@ -256,7 +258,7 @@ function registerIpc() {
   deploymentBridge = installDeploymentIpc({
     ipcMain, dialog, shell, store, app,
     ensureKeyring, revealPrivate, keyView: publicView,
-    resolveKey: async keyRecord => ({ publicKeyPem: runtimePublicKey(revealPrivate(keyRecord)).pem, machineId: (await residentMachineId()).machineId }),
+    resolveKey: async keyRecord => ({ publicKeyPem: runtimePublicKey(revealPrivate(keyRecord)).pem, machineId: (await readLocalHardware()).machineId }),
     getWindow: () => mainWindow, getRuntimeTarget: () => runtimeTarget,
   });
   ipcMain.on('window:minimize', event => {

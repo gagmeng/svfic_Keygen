@@ -74,8 +74,12 @@ test('read-only inspection verifies both original hashes and rejects an unsuppor
   const info = await resident.inspectSource(ORIGINAL);
   assert.equal(info.executableSha256, resident.SOURCE_EXE_SHA256);
   assert.equal(info.dllSha256, resident.SOURCE_DLL_SHA256);
-  assert.equal(info.installed, false);
-  assert.equal(info.adapterCompatible, false);
+  // The adjacent sample can already carry its own deployment; inspection must
+  // recognize that state without adding to or updating it.
+  const alreadyDeployed = fs.existsSync(path.join(info.sourceDirectory, '.certa', 'install.json'))
+    && fs.existsSync(info.adapterPath);
+  assert.equal(info.installed, alreadyDeployed);
+  assert.equal(info.adapterCompatible, alreadyDeployed);
   assert.equal(info.adapterPath, path.join(info.sourceDirectory, 'version.dll'));
   assert.equal(info.licensePath, path.join(info.sourceDirectory, '.certa', 'Roaming', 'svfic', 'license.json'));
   assert.equal(info.statusPath, path.join(info.sourceDirectory, '.certa', 'status.json'));

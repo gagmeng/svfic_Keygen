@@ -5,7 +5,7 @@
  * install root (no existing installation, profile or registry store touched).
  * Usage:
  *   npm run verify:installer
- *   node scripts/test-installer.js --setup path/to/svfic-Setup-1.0.0-x64.exe
+ *   node scripts/test-installer.js --setup path/to/svfic-Setup-1.0.1-x64.exe
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -14,6 +14,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { hashFile, walkFiles } = require('./build.js');
 const { SETUP_NAME, verifyInstallerRelease } = require('./installer.js');
+const { readLocalHardware } = require('../src/core/machine.js');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -118,6 +119,10 @@ async function verifyRunningApp(exe, isolatedProfile, installDir) {
     assert.equal(await page.title(), 'svfic · 授权工作台');
     assert.equal((await page.locator('#versionText').innerText()).trim(), `v${pkg.version}`);
     assert.equal(fs.existsSync(path.join(isolatedProfile, 'data', 'keyring.json')), true, '隔离配置未创建开发密钥');
+    const localMachine = await page.evaluate(() => window.certa.machine.local());
+    assert.equal(localMachine.ok, true, JSON.stringify(localMachine.error));
+    assert.deepEqual(localMachine.data, await readLocalHardware(), '安装后的读取器指纹与直接调用不一致');
+    assert.match(localMachine.data.machineId, /^[0-9a-f]{64}$/);
     assert.deepEqual(pageErrors, []);
     const handle = app;
     app = null;
@@ -146,7 +151,10 @@ function shortcut(link) {
   // WScript.Shell's shortcut reader fails to load non-ASCII filenames in some
   // locales (for example "卸载 svfic.lnk" on an en-US runner). Read an ASCII
   // temporary copy of the existing LNK, preserving its target and metadata.
-  const staging = path.join(path.dirname(link), `svfic-shortcut-check-${process.pid}.lnk`);
+  // Keep the temporary copy out of the user's Start Menu. Some filesystems
+  // continue holding a newly written LNK briefly after its reader exits.
+  const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), 'certa-shortcut-check-'));
+  const staging = path.join(stagingDir, 'shortcut-check.lnk');
   fs.copyFileSync(link, staging, fs.constants.COPYFILE_EXCL);
   try {
     const result = powershell([
@@ -159,7 +167,7 @@ function shortcut(link) {
     assert.equal(result.status, 0, `读取快捷方式失败：${(result.stderr || result.stdout || '').trim()}`);
     return JSON.parse(result.stdout.replace(/^\uFEFF/, '').trim());
   } finally {
-    fs.rmSync(staging, { force: true });
+    fs.rmSync(stagingDir, { recursive: true, force: true, maxRetries: 40, retryDelay: 150 });
   }
 }
 

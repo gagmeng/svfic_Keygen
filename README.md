@@ -1,6 +1,6 @@
 # svfic · 授权工作台
 
-**Windows x64 · 离线 RSA 许可证工作台 · v1.0.0**
+**Windows x64 · 离线 RSA 许可证工作台 · v1.0.1**
 
 在本地签发许可证、核对签名和机器绑定，再把这份信任接入 **Svfic v1.52 原目录**。签发不需要联网；部署后直接启动原目录的 `Svfic.exe`，不要求工作台保持运行。原程序的磁盘文件不被重写，变化发生在部署文件与目标进程的信任链上。
 
@@ -8,7 +8,7 @@
 
 ## 快速开始
 
-1. 下载 [svfic 1.0.0 Windows x64 安装包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Setup-1.0.0-x64.exe) 并运行；也可使用下面的[便携版](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Portable-1.0.0-x64.zip)或自行构建，见[构建与验收](#构建与验收)。安装包按当前用户安装到 `%LOCALAPPDATA%\Programs\svfic`，创建桌面和开始菜单快捷方式，并在 Windows 的「已安装的应用」中注册卸载入口；通常不需要管理员权限。卸载工作台会移除其程序与快捷方式，不会删除用户密钥或历史。两种版本首次启动时都会进入下面的工作台初始化。
+1. 下载 [svfic 1.0.1 Windows x64 安装包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.1/svfic-Setup-1.0.1-x64.exe) 并运行；也可使用下面的[便携版](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.1/svfic-Portable-1.0.1-x64.zip)或自行构建，见[构建与验收](#构建与验收)。安装包按当前用户安装到 `%LOCALAPPDATA%\Programs\svfic`，创建桌面和开始菜单快捷方式，并在 Windows 的「已安装的应用」中注册卸载入口；通常不需要管理员权限。卸载工作台会移除其程序与快捷方式，不会删除用户密钥或历史。两种版本首次启动时都会进入下面的工作台初始化。
 2. 在「密钥管理」保留一把自己的签发密钥，在「签发许可」填写许可证。首次配置只生成一把 RSA-2048 的本机开发签发密钥并设为当前密钥；它属于当前本地信任域，**不是**厂商私钥。需要自己的独立密钥时生成或导入新密钥。
 3. 到「验证许可」用对应公钥核对；需要留档时在「许可证库」查找、导出。要把授权接入程序，进入「原目录部署」，确认原件、授权和写入内容后执行部署。
 4. 部署成功后的日常启动就是打开原目录的 `Svfic.exe`。安装包包含授权工作台，不包含这份原程序。只复制这个 EXE 不会带走部署；若移动或清理该目录，须保留其中的 `version.dll` 与 `.certa`。详细过程见[使用指南](#使用指南)。
@@ -21,13 +21,13 @@
 | 原目录部署 | `<Svfic 目录>\version.dll`、`<Svfic 目录>\.certa` | 仅作用于该目录的 Svfic，不依赖 `%APPDATA%\Certa` 中的签发私钥来启动。 |
 | 独立运行时试运行 | 工作台的隔离会话目录 | 一次性配置，不改写原目录部署；见[两种启动方式](#两种启动方式不要混淆)。 |
 
-发布摘要以 [release.json](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/release.json) 与 [SHA256SUMS.txt](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/SHA256SUMS.txt) 为准。构建未附 Authenticode 签名，Windows 可能提示未知发布者；下载或复制安装包、便携包后应先核对摘要：
+发布摘要以 [release.json](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.1/release.json) 与 [SHA256SUMS.txt](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.1/SHA256SUMS.txt) 为准。构建未附 Authenticode 签名，Windows 可能提示未知发布者；下载或复制安装包、便携包后应先核对摘要：
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\svfic-Setup-1.0.0-x64.exe).Hash.ToLowerInvariant()
-((Invoke-RestMethod 'https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/release.json').installer.sha256).ToLowerInvariant()
-(Get-FileHash -Algorithm SHA256 .\svfic-Portable-1.0.0-x64.zip).Hash.ToLowerInvariant()
-((Invoke-RestMethod 'https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/release.json').portable.sha256).ToLowerInvariant()
+(Get-FileHash -Algorithm SHA256 .\svfic-Setup-1.0.1-x64.exe).Hash.ToLowerInvariant()
+((Invoke-RestMethod 'https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.1/release.json').installer.sha256).ToLowerInvariant()
+(Get-FileHash -Algorithm SHA256 .\svfic-Portable-1.0.1-x64.zip).Hash.ToLowerInvariant()
+((Invoke-RestMethod 'https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.1/release.json').portable.sha256).ToLowerInvariant()
 ```
 
 ## 实现原理
@@ -92,7 +92,7 @@
 ### 安全边界与已知限制
 
 - **版本锁定。** 只支持 Windows x64 上摘要受支持的 Svfic v1.52。升级原程序、替换 DLL、安装到系统已有其他 `version.dll` 的目录或使用第三方修改版都不在此范围；检查会拒绝，而不是猜测兼容。目标目录必须可写，且部署与首次启动前应关闭其中的 Svfic。
-- **机器码是稳定标识，不是远程硬件证明。** 工作台通过 PowerShell/CIM 读取主板序列号、CPU 厂商标识和系统卷序列号，在本地组合后取 SHA-256；界面只显示 64 位指纹，不将原始硬件值保存到许可证。许可证绑定的是填入的指纹，你可以为另一台设备签发。普通验签留空机器码就只检查格式、签名与日期；真正的部署会读取当前机器核对，但离线软件没有服务器侧证明，不能防止控制宿主机的人篡改环境、内存或系统时钟。
+- **机器码是稳定标识，不是远程硬件证明。** 工作台随附原生读取器 `svfic_hardware_reader.exe`，直接读取 SMBIOS 的 Type 2 主板序列号、CPUID 叶 0 的 CPU 厂商标识和 C 盘卷序列号，不依赖 PowerShell、CIM/WMI 或管理员权限。三项原始格式在本地组合后取 SHA-256；界面只显示 64 位指纹，不将原始硬件值保存到许可证。无主板序列号时保留空字符串，CPU 或卷序列号缺失时会指明具体字段而不是改用随机标识。许可证绑定的是填入的指纹，你可以为另一台设备签发。普通验签留空机器码就只检查格式、签名与日期；真正的部署会读取当前机器核对，但离线软件没有服务器侧证明，不能防止控制宿主机的人篡改环境、内存或系统时钟。
 - **没有在线吊销或续期。** 过期判定的边界是到期日 `23:59:59 UTC`（北京时间次日 `07:59:59`），离线校验依赖本机系统时间。删除许可证库记录、删除工作台或导出文件都不会让已经部署或复制出去的许可证失效；到期也不会自动续期，需要重新签发和部署。不同信任域的密钥、许可证和部署由使用者独立管理。
 - **私钥保护取决于本机能力。** 新生成密钥保存在工作台配置中；Electron `safeStorage` 可用时以系统封装密文写入磁盘（本机 Windows 上是 DPAPI），界面显示「系统钥匙串加密」。若安全存储不可用，实现会回退到受文件权限限制的本地 PEM，界面会标明本地存储；它不等同于系统钥匙串保护。私钥只在主进程按需使用，不传给渲染页。显式导出的私钥备份是未加密 PEM，导入也不接受加密 PEM，请离线备份并妥善保管；丢失私钥后原有自签许可证仍可被验证，但无法再作为新签发的签发者或完成需要该私钥的部署。
 - **隔离的是配置与状态，不是绝对防篡改。** 渲染页启用 `sandbox`、`contextIsolation`、CSP `connect-src 'none'`，无 Node 集成和任意 IPC；导航、弹窗、权限请求默认拒绝。原生适配器只覆盖列出的加载、验证与路径，不提供通用反调试、反篡改或所有第三方安全软件的兼容承诺。请自行保留原始合法副本、部署前备份及自己的正式许可证。
@@ -162,7 +162,7 @@ RSA-3072/4096 可用于普通签发和验签，但**原目录部署与运行时�
 
 ## 构建与验收
 
-仓库包含源码、原生适配器、构建脚本与测试；[安装包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Setup-1.0.0-x64.exe)、[便携包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.0/svfic-Portable-1.0.0-x64.zip)、目录版和发布清单是构建输出。制作与验收环境为 Windows x64、Node.js 24.22.3、Python 3；`playwright-core@1.65.0` 仅用于开发验收。运行时准备脚本会把 Electron 35.7.5 放入本地 `runtime/`，该目录不纳入版本控制。安装器使用 NSIS 3.13（[官方发布页](https://nsis.sourceforge.io/Download)），准备脚本固定归档 SHA-256 并校验编译器版本。
+仓库包含源码、原生适配器、构建脚本与测试；[安装包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.1/svfic-Setup-1.0.1-x64.exe)、[便携包](https://github.com/gagmeng/svfic_Keygen/releases/download/v1.0.1/svfic-Portable-1.0.1-x64.zip)、目录版和发布清单是构建输出。制作与验收环境为 Windows x64、Node.js 24.22.3、Python 3；`playwright-core@1.65.0` 仅用于开发验收。运行时准备脚本会把 Electron 35.7.5 放入本地 `runtime/`，该目录不纳入版本控制。安装器使用 NSIS 3.13（[官方发布页](https://nsis.sourceforge.io/Download)），准备脚本固定归档 SHA-256 并校验编译器版本。
 
 ```powershell
 npm start                 # 用随附 Electron 从源码启动，需要 Node 与已准备的 runtime/
@@ -200,7 +200,7 @@ docs/diagrams/                   可编辑架构图与渲染图
 docs/screenshots/                操作图与验收截图
 ```
 
-产品名和界面已统一为 **svfic**（版本 1.0.0），但为了兼容已有部署与存储保留了内部旧名：`window.certa`、`.certa`、`CertaResident`、`CERTA_*` 环境变量和安装清单 schema；新签发的编号前缀为 `SVFIC-`。算法与格式实现见 [license.js](src/core/license.js)、[keys.js](src/core/keys.js)，部署和原生实现见 [resident.js](src/resident.js)、[svfic_resident_proxy.c](native/svfic_resident_proxy.c)。
+产品名和界面已统一为 **svfic**（版本 1.0.1），但为了兼容已有部署与存储保留了内部旧名：`window.certa`、`.certa`、`CertaResident`、`CERTA_*` 环境变量和安装清单 schema；新签发的编号前缀为 `SVFIC-`。算法与格式实现见 [license.js](src/core/license.js)、[keys.js](src/core/keys.js)、[machine.js](src/core/machine.js)，部署和原生实现见 [resident.js](src/resident.js)、[svfic_resident_proxy.c](native/svfic_resident_proxy.c)、[svfic_hardware_reader.c](native/svfic_hardware_reader.c)。
 
 ---
 

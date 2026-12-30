@@ -94,7 +94,7 @@
       </a>
       <div class="sidebar-foot">
         <span><span class="online-dot"></span>离线就绪</span>
-        <span id="versionText">v1.0.0</span>
+        <span id="versionText">v1.0.1</span>
       </div>
     </aside>
 
@@ -288,6 +288,7 @@
                 <div class="field">
                   <div class="field-label-row"><label for="verifyMachine">比对机器码</label><span class="field-hint">可选 · 留空仅验证签名与有效期</span></div>
                   <div class="input-shell mono"><input id="verifyMachine" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="粘贴目标设备的 64 位指纹"><button type="button" class="trailing-btn" id="verifyLocal"><svg aria-hidden="true"><use href="#i-laptop"></use></svg>读取本机</button></div>
+                  <small class="field-error machine-error" id="verifyMachineError" aria-live="polite"></small>
                 </div>
                 <button class="btn primary wide" type="button" id="verifyButton"><svg aria-hidden="true"><use href="#i-shield"></use></svg><span>开始验证</span></button>
                 <p class="privacy-note"><svg aria-hidden="true"><use href="#i-lock"></use></svg>所有校验均在本地完成，许可证不会上传。</p>

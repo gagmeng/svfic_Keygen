@@ -1,7 +1,7 @@
 {
   "name": "svfic-license-studio",
   "productName": "svfic",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "离线 RSA 许可证签发、验证、原目录部署与密钥管理工作台",
   "main": "src/main.js",
   "private": true,
@@ -9,7 +9,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "node scripts/launch.js",
-    "test": "node --test test/core.test.js test/resident.test.js test/deploy-live.test.js test/runtime.test.js",
+    "test": "node --test test/core.test.js test/machine.test.js test/resident.test.js test/deploy-live.test.js test/runtime.test.js",
     "test:e2e": "node scripts/e2e.js",
     "test:e2e:source": "node scripts/e2e.js --executable runtime/electron/electron.exe",
     "prepare:nsis": "powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/prepare-nsis.ps1",

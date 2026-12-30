@@ -19,11 +19,24 @@ const { createKeyPair } = require('../src/core/keys');
 const ROOT = path.join(__dirname, '..');
 const HELPER = path.join(ROOT, 'assets', 'native', HELPER_FILENAME);
 const ORIGINAL = path.resolve(ROOT, '..', 'svficV1.52', 'Svfic.exe');
+const ORIGINAL_TREE = path.dirname(ORIGINAL);
 const canRunSample = process.platform === 'win32' && process.arch === 'x64' &&
   fs.existsSync(ORIGINAL) && fs.existsSync(HELPER);
 
 function profile() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'certa-runtime-test-'));
+}
+
+function pristineCopy(root) {
+  const target = path.join(root, 'pristine-svfic');
+  fs.cpSync(ORIGINAL_TREE, target, {
+    recursive: true, errorOnExist: true, force: false,
+    filter: source => {
+      const relative = path.relative(ORIGINAL_TREE, source);
+      return relative === '' || !/^(?:\.certa(?:\\|$)|version\.dll$|\.certa-resident-)/i.test(relative);
+    },
+  });
+  return path.join(target, 'Svfic.exe');
 }
 
 function fixture() {
@@ -85,7 +98,9 @@ test('original Svfic starts from an isolated APPDATA and cleans up when closed',
     fs.rmSync(directory, { recursive: true, force: true });
   });
   const receipt = await launcher.launch({
-    licenseText: signed.text, publicKeyPem: key.pem, targetPath: ORIGINAL,
+    // A user's sample tree may already carry the resident adapter. Only launch
+    // a clean copy so this isolated runtime test cannot refresh that state.
+    licenseText: signed.text, publicKeyPem: key.pem, targetPath: pristineCopy(directory),
     recordId: 'test-record', licenseId: 'CERTA-RUNTIME-TEST',
     fingerprint,
   });
@@ -104,7 +119,7 @@ test('original Svfic starts from an isolated APPDATA and cleans up when closed',
   assert.equal(crypto.createHash('sha256').update(original).digest('hex'),
     '9846daa69521a5a4377419387158390817e01ed3c451a5beb1765103a3b85c5c');
   await assert.rejects(launcher.launch({
-    licenseText: signed.text, publicKeyPem: key.pem, targetPath: ORIGINAL,
+    licenseText: signed.text, publicKeyPem: key.pem, targetPath: receipt.executablePath,
   }), error => error.code === 'RUNTIME_BUSY');
   const ended = await launcher.stop();
   assert.equal(ended.phase, 'exited');

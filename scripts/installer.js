@@ -54,6 +54,12 @@ function verifyInstallerRelease(release) {
   const setup = path.join(DIST, SETUP_NAME);
   assert(release.installer && release.installer.file === SETUP_NAME, '发布清单没有对应此版本的安装器。');
   assert(release.installer.mode === 'per-user-nsis' && release.installer.signed === false, '安装器发布元数据不完整。');
+  assert(release.hardware && release.hardware.file === 'resources/native/svfic_hardware_reader.exe', '发布清单缺少本机硬件读取器。');
+  const reader = path.join(UNPACKED, ...release.hardware.file.split('/'));
+  assert(hashFile(reader) === release.hardware.sha256 && fs.statSync(reader).size === release.hardware.bytes,
+    '发布目录中的本机硬件读取器与摘要不一致。');
+  assert(release.checksums[`win-unpacked/${release.hardware.file}`] === release.hardware.sha256,
+    '发布清单未登记本机硬件读取器的 SHA-256。');
   assert(fs.existsSync(setup), '已生成的安装包不存在。');
   assert(hashFile(setup) === release.installer.sha256, '安装包与发布清单摘要不一致。');
   assert(fs.statSync(setup).size === release.installer.bytes, '安装包大小与发布清单不一致。');
@@ -84,6 +90,7 @@ function buildInstaller({ force = false, metaOnly = false, output = '' } = {}) {
   // not accidentally package smoke output, a debugging profile, or a stale zip.
   const payloadFiles = walkFiles(UNPACKED);
   assert(payloadFiles.includes('resources/app.asar') && payloadFiles.includes('svfic.exe'), '安装包 payload 不完整。');
+  assert(payloadFiles.includes(release.hardware.file), '安装包 payload 缺少本机硬件读取器。');
   assert(payloadFiles.every(file => !/(^|\/)(?:keyring|history)\.json$|\.pdb$/i.test(file)), '安装包 payload 含非发布文件。');
   for (const key of Object.keys(release.checksums)) {
     if (!key.startsWith('win-unpacked/')) continue;

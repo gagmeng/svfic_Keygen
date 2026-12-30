@@ -22,6 +22,7 @@ const ZIP_NAME = `svfic-Portable-${pkg.version}-x64.zip`;
 const EXE_NAME = `${pkg.productName}.exe`;
 const APP_FILES = ['package.json', 'src'];
 const NATIVE_HELPER = 'svfic_memory_runtime.exe';
+const HARDWARE_READER = 'svfic_hardware_reader.exe';
 const RESIDENT_ADAPTER = 'svfic_resident_adapter.dll';
 
 function assert(condition, message) {
@@ -254,6 +255,8 @@ async function build() {
   assert(fs.existsSync(path.join(ROOT, 'assets', 'app-icon.ico')), '缺少应用图标 assets/app-icon.ico。');
   const helperSource = path.join(ROOT, 'assets', 'native', NATIVE_HELPER);
   assert(fs.existsSync(helperSource) && fs.statSync(helperSource).isFile(), `缺少原生运行时加载器 assets/native/${NATIVE_HELPER}。`);
+  const hardwareSource = path.join(ROOT, 'assets', 'native', HARDWARE_READER);
+  assert(fs.existsSync(hardwareSource) && fs.statSync(hardwareSource).isFile(), `缺少原生硬件读取器 assets/native/${HARDWARE_READER}。`);
   const adapterSource = path.join(ROOT, 'assets', 'native', RESIDENT_ADAPTER);
   assert(fs.existsSync(adapterSource) && fs.statSync(adapterSource).isFile(), `缺少原目录适配器 assets/native/${RESIDENT_ADAPTER}。`);
   const resident = require('../src/resident.js');
@@ -284,6 +287,7 @@ async function build() {
     const nativeDirectory = path.join(stageOut, 'resources', 'native');
     fs.mkdirSync(nativeDirectory, { recursive: true });
     fs.copyFileSync(helperSource, path.join(nativeDirectory, NATIVE_HELPER));
+    fs.copyFileSync(hardwareSource, path.join(nativeDirectory, HARDWARE_READER));
 
     console.log('[2/6] 写入 Windows 图标、产品名称与版本资源…');
     addResourceMetadata(rcedit, executable);
@@ -343,6 +347,10 @@ async function build() {
         file: `resources/native/${NATIVE_HELPER}`, bytes: fs.statSync(path.join(nativeDirectory, NATIVE_HELPER)).size,
         sha256: hashFile(path.join(nativeDirectory, NATIVE_HELPER)),
       },
+      hardware: {
+        file: `resources/native/${HARDWARE_READER}`, bytes: fs.statSync(path.join(nativeDirectory, HARDWARE_READER)).size,
+        sha256: hashFile(path.join(nativeDirectory, HARDWARE_READER)),
+      },
       deploy: {
         mode: 'resident-in-place', adapterApi: resident.ADAPTER_API,
         adapterTemplate: `assets/native/${RESIDENT_ADAPTER}`,
@@ -353,6 +361,7 @@ async function build() {
         [`win-unpacked/${EXE_NAME}`]: hash.exe,
         'win-unpacked/resources/app.asar': hash.asar,
         [`win-unpacked/resources/native/${NATIVE_HELPER}`]: hashFile(path.join(nativeDirectory, NATIVE_HELPER)),
+        [`win-unpacked/resources/native/${HARDWARE_READER}`]: hashFile(path.join(nativeDirectory, HARDWARE_READER)),
         [ZIP_NAME]: hash.zip,
       },
     };

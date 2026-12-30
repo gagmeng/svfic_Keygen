@@ -519,6 +519,7 @@
       markModified();
       return result.machineId;
     } catch (error) {
+      errorSetter(error.message);
       toast(`读取机器码失败：${error.message}`, 'error');
       return null;
     } finally {
@@ -883,10 +884,13 @@
     $('#resultContent').hidden = true;
     $('#resultEmpty').hidden = false;
   });
-  $('#verifyLocal').addEventListener('click', () => readHardware($('#verifyLocal'), 'verifyMachine', () => {
-    $('#verifyMachine').classList.remove('invalid');
-    $('#verifyMachine').closest('.input-shell').classList.remove('invalid');
-  }));
+  function setVerifyMachineError(message) {
+    $('#verifyMachineError').textContent = message || '';
+    $('#verifyMachine').classList.toggle('invalid', Boolean(message));
+    $('#verifyMachine').closest('.input-shell').classList.toggle('invalid', Boolean(message));
+  }
+  $('#verifyMachine').addEventListener('input', () => setVerifyMachineError(''));
+  $('#verifyLocal').addEventListener('click', () => readHardware($('#verifyLocal'), 'verifyMachine', setVerifyMachineError));
 
   function checkRow(row, status) {
     const stateLabels = { pass: '通过', fail: '未通过', skipped: '未比对' };
@@ -945,7 +949,9 @@
       return;
     }
     const machineId = $('#verifyMachine').value.trim();
+    setVerifyMachineError('');
     if (machineId && !/^[a-fA-F0-9]{64}$/.test(machineId.replace(/\s+/g, ''))) {
+      setVerifyMachineError('比对机器码应为 64 位十六进制指纹；也可留空只验证签名与有效期。');
       $('#verifyMachine').closest('.input-shell').classList.add('invalid');
       toast('比对的机器码应为 64 位十六进制指纹；也可留空只验证签名与有效期。', 'error');
       return;

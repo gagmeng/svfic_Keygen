@@ -12,6 +12,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { hashBuffer, hashFile, resolveAsar, readArchiveIndex, readPackedFile } = require('./build.js');
 const { SETUP_NAME, verifyInstallerRelease } = require('./installer.js');
+const { readLocalHardware } = require('../src/core/machine.js');
 
 const ROOT = path.join(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -68,6 +69,13 @@ function verifyStatic() {
   assert.equal((bytes.readUInt16LE(pe + 22) & 0x0002) !== 0, true);
   assert.equal(hashFile(exe), release.checksums['win-unpacked/svfic.exe']);
   pass('PE32+ / AMD64 / Windows GUI 与可执行文件 SHA-256');
+
+  const reader = path.join(UNPACKED, ...release.hardware.file.split('/'));
+  assert.equal(fs.statSync(reader).size, release.hardware.bytes);
+  assert.equal(hashFile(reader), release.hardware.sha256);
+  assert.equal(hashFile(reader), release.checksums[`win-unpacked/${release.hardware.file}`]);
+  assert.equal(hashFile(reader), hashFile(path.join(ROOT, 'assets', 'native', 'svfic_hardware_reader.exe')));
+  pass('原生硬件读取器随发布目录交付，且与发布清单摘要一致');
 
   const info = metadata(exe);
   assert.equal(info.productName, 'svfic');
@@ -170,6 +178,12 @@ async function verifyRuntime(release) {
     assert.equal(response.ok, true);
     assert.equal(response.data.version, pkg.version);
     assert.equal(response.data.name, 'svfic');
+    const localMachine = await page.evaluate(() => window.certa.machine.local());
+    const expectedMachine = await readLocalHardware();
+    assert.equal(localMachine.ok, true, JSON.stringify(localMachine.error));
+    assert.deepEqual(localMachine.data, expectedMachine);
+    assert.match(localMachine.data.machineId, /^[0-9a-f]{64}$/);
+    pass('打包 EXE 通过随附读取器读取真实机器码，指纹与直接调用一致', localMachine.data.machineId.slice(0, 16) + '…');
     assert.equal(await page.locator('#homepageLink').getAttribute('href'), 'https://www.svfic.com/');
     assert.equal(await page.locator('.brand-mark img').evaluate(img => img.complete && img.naturalWidth === 256), true);
     assert.equal(await page.locator('.brand-copy strong').innerText(), 'svfic');
